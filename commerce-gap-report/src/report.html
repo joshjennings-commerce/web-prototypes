@@ -129,7 +129,7 @@ p{margin:0}
 /* chart motion: only active while the root has .anim; charts wait in .anim-pending until scrolled into view */
 .anim .hb-bar,.anim .bm-bar{transform-origin:left center;transition:transform .75s cubic-bezier(.22,.8,.26,1) calc(var(--k,0) * 45ms),width .4s ease}
 .anim-pending .hb-bar,.anim-pending .bm-bar{transform:scaleX(0)}
-.anim .st-bar{transition:clip-path .9s cubic-bezier(.22,.8,.26,1) calc(var(--k,0) * 90ms)}
+.anim .st-bar{clip-path:inset(0 0 0 0);transition:clip-path .9s cubic-bezier(.22,.8,.26,1) calc(var(--k,0) * 90ms)}
 .anim-pending .st-bar{clip-path:inset(0 100% 0 0)}
 .anim .col-bar{transform-origin:center bottom;transition:transform .75s cubic-bezier(.22,.8,.26,1) calc(var(--k,0) * 50ms)}
 .anim-pending .col-bar{transform:scaleY(0)}
@@ -147,6 +147,19 @@ p{margin:0}
 .anim .fn-meta em{transition:opacity .35s ease calc(var(--k,0) * 430ms + .85s)}
 .anim-pending .fn-meta em{opacity:0}
 .anim .fn-cap{transition:opacity .5s ease 2.4s}
+/* scatter: guides fade in, points pop in left to right, then their labels */
+.anim .xy-zone,.anim .xy-mid{transition:opacity .6s ease .1s}
+.anim-pending .xy-zone,.anim-pending .xy-mid{opacity:0}
+.anim .xy-pt{transform-box:fill-box;transform-origin:center;transition:transform .55s cubic-bezier(.34,1.56,.64,1) calc(var(--k,0) * 80ms + .2s)}
+.anim-pending .xy-pt{transform:scale(0)}
+.anim .xy-lab{transition:opacity .4s ease calc(var(--k,0) * 80ms + .45s)}
+.anim-pending .xy-lab{opacity:0}
+/* unit dots: one respondent at a time */
+.anim .units i{transition:transform .45s cubic-bezier(.34,1.56,.64,1) calc(var(--k,0) * 22ms),opacity .25s ease calc(var(--k,0) * 22ms)}
+.anim-pending .units i{transform:scale(0);opacity:0}
+/* waffle: squares fill from the most severe answer down */
+.anim .waf-grid i{transition:transform .4s cubic-bezier(.22,.8,.26,1) calc(var(--k,0) * 9ms),opacity .25s ease calc(var(--k,0) * 9ms)}
+.anim-pending .waf-grid i{transform:scale(.4);opacity:0}
 .anim-pending + .fn-cap{opacity:0}
 .rv-toggle{font:400 13px/1.2 var(--f-body);color:var(--ink-3);background:none;border:0;padding:6px 0;cursor:pointer;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px}
 .rv-toggle:hover{text-decoration-color:currentColor}
@@ -327,8 +340,8 @@ p{margin:0}
 
 /* waffle */
 .waf{display:grid;gap:20px 32px;align-items:center}
-@media (min-width:560px){.waf{grid-template-columns:auto minmax(0,1fr)}}
-.waf-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;width:min(100%,300px)}
+@media (min-width:560px){.waf{grid-template-columns:minmax(0,300px) minmax(0,1fr)}}
+.waf-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;width:100%;max-width:300px}
 .waf-grid i{display:block;aspect-ratio:1;border-radius:3px}
 .waf .legend{margin:0}
 @media (min-width:560px){.waf .legend{flex-direction:column;gap:10px}}
@@ -1304,7 +1317,7 @@ function xy(s,W){
   const X=v=>m.l+(v-s.x[0])/(s.x[1]-s.x[0])*iw, Y=v=>m.t+ih-(v-s.y[0])/(s.y[1]-s.y[0])*ih;
   const fs=narrow?12.5:13.5, tw=t=>t.length*fs*.56;
   let g="";
-  if(s.zone){const z=s.zone;g+=`<rect x="${X(z.x[0])}" y="${Y(z.y[1])}" width="${X(z.x[1])-X(z.x[0])}" height="${Y(z.y[0])-Y(z.y[1])}" rx="10" fill="var(--gap)" opacity=".1"/><text class="xy-q" x="${X(z.x[0])+10}" y="${Y(z.y[0])-10}" style="fill:var(--gap)">${esc(z.label)}</text>`;}
+  if(s.zone){const z=s.zone;g+=`<g class="xy-zone"><rect x="${X(z.x[0])}" y="${Y(z.y[1])}" width="${X(z.x[1])-X(z.x[0])}" height="${Y(z.y[0])-Y(z.y[1])}" rx="10" fill="var(--gap)" opacity=".1"/><text class="xy-q" x="${X(z.x[0])+10}" y="${Y(z.y[0])-10}" style="fill:var(--gap)">${esc(z.label)}</text></g>`;}
   s.yt.forEach(v=>g+=`<line class="xy-grid" x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="xy-tick" x="${m.l-10}" y="${Y(v)+4}" text-anchor="end">${v}%</text>`);
   s.xt.forEach((v,i)=>{if(narrow&&i%2)return;g+=`<text class="xy-tick" x="${X(v)}" y="${m.t+ih+20}" text-anchor="middle">${v}%</text>`;});
   g+=`<line class="xy-base" x1="${m.l}" x2="${W-m.r}" y1="${m.t+ih}" y2="${m.t+ih}"/>`;
@@ -1314,6 +1327,7 @@ function xy(s,W){
   (s.quads||[]).forEach(q=>{const L=q.at[1]==="l";g+=`<text class="xy-q" x="${L?m.l+10:W-m.r-8}" y="${q.at[0]==="t"?m.t+14:m.t+ih-10}" text-anchor="${L?"start":"end"}">${esc(q.t)}</text>`;});
   g+=`<text class="xy-title" x="${m.l+iw/2}" y="${H-6}" text-anchor="middle">${esc(s.xlab)}</text>`;
   g+=`<text class="xy-title" transform="translate(14 ${m.t+ih/2}) rotate(-90)" text-anchor="middle">${esc(s.ylab)}</text>`;
+  const rank=s.pts.map(p=>p.x).sort((a,b)=>a-b);
   s.pts.forEach(p=>{
     const lab=narrow&&p.short||p.label,cx=X(p.x),cy=Y(p.y),w=tw(lab),c=p.c||(my!==null&&p.y<my?"na":"say");
     const fits={r:cx+14+w<=W-m.r,l:cx-14-w>=m.l,t:true,b:true};
@@ -1321,18 +1335,20 @@ function xy(s,W){
     let tx=cx,ty=cy+5,a="middle";
     if(pos==="r"){tx=cx+14;a="start";}else if(pos==="l"){tx=cx-14;a="end";}
     else{ty=pos==="t"?cy-15:cy+25;tx=Math.min(Math.max(cx,m.l+w/2),W-m.r-w/2);}
-    g+=`<g data-tip="${esc(p.label)}: ${pc1(p.x)} ${esc(s.xname.toLowerCase())} · ${pc1(p.y)} ${esc(s.yname.toLowerCase())}"><circle cx="${cx}" cy="${cy}" r="18" fill="transparent"/><circle class="xy-pt" cx="${cx}" cy="${cy}" r="8" fill="var(--${c})"/><text class="xy-lab" style="font-size:${fs}px" x="${tx}" y="${ty}" text-anchor="${a}">${esc(lab)}</text></g>`;
+    g+=`<g style="--k:${rank.indexOf(p.x)}" data-tip="${esc(p.label)}: ${pc1(p.x)} ${esc(s.xname.toLowerCase())} · ${pc1(p.y)} ${esc(s.yname.toLowerCase())}"><circle cx="${cx}" cy="${cy}" r="18" fill="transparent"/><circle class="xy-pt" cx="${cx}" cy="${cy}" r="8" fill="var(--${c})"/><text class="xy-lab" style="font-size:${fs}px" x="${tx}" y="${ty}" text-anchor="${a}">${esc(lab)}</text></g>`;
   });
   const lg=`<ul class="legend">${s.keys.map(k=>k.line?`<li><span class="sw" style="height:0;border-top:2px dashed var(--line-2);border-radius:0"></span><span>${esc(k.label)}</span></li>`:`<li><span class="sw c-${k.c}" style="border-radius:50%"></span><span>${esc(k.label)}</span></li>`).join("")}</ul>`;
   return `${lg}<div class="xy" data-w="${W}"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(s.cap||s.xname+" vs. "+s.yname)}">${g}</svg></div>`;
 }
 function units(s){
   const lg=`<ul class="legend">${s.keys.map(k=>`<li><span class="sw c-${k.c}" style="border-radius:50%"></span><span>${esc(k.label)} <b>${k.n}</b></span></li>`).join("")}</ul>`;
-  const dots=s.keys.flatMap(k=>Array.from({length:k.n},()=>`<i class="c-${k.c}" data-tip="${esc(k.label)}: ${k.n} of ${s.n} (${pc(k.n/s.n*100)})"></i>`)).join("");
+  let di=0;
+  const dots=s.keys.flatMap(k=>Array.from({length:k.n},()=>`<i class="c-${k.c}" style="--k:${di++}" data-tip="${esc(k.label)}: ${k.n} of ${s.n} (${pc(k.n/s.n*100)})"></i>`)).join("");
   return `${lg}<div class="units" role="img" aria-label="${s.n} dots, one per respondent">${dots}</div>${s.note?`<p class="unit-note">${esc(s.note)}</p>`:""}`;
 }
 function waffle(s){
-  const cells=[...s.keys].reverse().flatMap(k=>Array.from({length:k.v},()=>`<i class="c-${k.c}" data-tip="${esc(k.label)}: ${k.v}%"></i>`)).join("");
+  let wi=0;
+  const cells=[...s.keys].reverse().flatMap(k=>Array.from({length:k.v},()=>`<i class="c-${k.c}" style="--k:${wi++}" data-tip="${esc(k.label)}: ${k.v}%"></i>`)).join("");
   return `<div class="waf"><div class="waf-grid" role="img" aria-label="100 squares, one per percentage point">${cells}</div>${legend(s.keys,s.keys.map(k=>k.v))}</div>`;
 }
 
@@ -1379,13 +1395,18 @@ $$("[data-fig]").forEach(el=>{
   fig.classList.add("has-vt");
   fig.insertAdjacentHTML("beforeend",table(alt).replace("<details",'<details data-view="alt"')+table(s).replace("<details",'<details data-view="bars"'));
   fig.insertAdjacentHTML("afterbegin",`<div class="vt" role="group" aria-label="Chart style"><button type="button" data-v="alt">${esc(alt.view)}</button><button type="button" data-v="bars">Bars</button></div>`);
+  const replay=()=>{
+    if(!document.documentElement.classList.contains("anim"))return;
+    el.classList.add("anim-pending");void el.offsetWidth;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove("anim-pending")));
+  };
   const show=v=>{
     $$("[data-view]",fig).forEach(n=>n.hidden=n.dataset.view!==v);
     $$(".vt button",fig).forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===v)));
     $("span",cap).textContent=text[v][0];
     if(src&&text[v][1])src.innerHTML=text[v][1];
   };
-  $(".vt",fig).addEventListener("click",e=>{const b=e.target.closest("button");if(b)show(b.dataset.v);});
+  $(".vt",fig).addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b.getAttribute("aria-pressed")!=="true"){show(b.dataset.v);replay();}});
   show("alt");
 });
 
@@ -1600,7 +1621,7 @@ const ITEM_SEL=".hb-bar,.bm-bar,.st-bar,.col,.db-row,.fn-row";
 let userMotion=true, io=null;
 try{userMotion=localStorage.getItem("gap-motion")!=="0";}catch(e){}
 const motionOn=()=>ANIMATE_CHARTS&&userMotion&&!(reduceMq&&reduceMq.matches);
-$$(ANIM_SEL).forEach(el=>$$(ITEM_SEL,el).forEach((b,i)=>{b.style.setProperty("--k",i);$$(".db-line,.db-dot,.db-val,.col-bar,.col-val,.fn-fill,.fn-prev,.fn-meta em",b).forEach(c=>c.style.setProperty("--k",i));}));
+$$(ANIM_SEL).forEach(el=>{const vs=$$(".vw",el);(vs.length?vs:[el]).forEach(v=>$$(ITEM_SEL,v).forEach((b,i)=>{b.style.setProperty("--k",i);$$(".db-line,.db-dot,.db-val,.col-bar,.col-val,.fn-fill,.fn-prev,.fn-meta em",b).forEach(c=>c.style.setProperty("--k",i));}));});
 function settle(){if(io){io.disconnect();io=null;}$$(".anim-pending").forEach(el=>el.classList.remove("anim-pending"));}
 function arm(){
   settle();
