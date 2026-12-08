@@ -1,0 +1,325 @@
+<!doctype html>
+<!-- TEST FILE: alternative chart mockups for the Commerce Gap Report. Not part of the build (src/build.py). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gap Report: alternative visualizations (test)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap">
+<style>
+@font-face{font-family:"Aeonik Pro";src:url("fonts/aeonik-medium.otf") format("opentype");font-weight:500;font-display:swap}
+:root{
+  --bg:#F5F3F2;--surface:#FFFFFF;--tint:#DFDFFF;--ink:#170245;--ink-2:#344054;--ink-3:#5F6779;--line:#E4E7EC;--line-2:#B1B8C5;--accent:#6058FF;
+  --say:#6058FF;--gap:#EA3BA7;--na:#C9CED8;
+  --s1:#D4D2FF;--s2:#ABA6FF;--s3:#837CFF;--s4:#6058FF;--s5:#2D2D83;
+  --v0:#C9CED8;--v1:#F8CBE6;--v2:#F28BCB;--v3:#EA3BA7;--v4:#A3146C;
+  --f-display:"Aeonik Pro","DM Sans",system-ui,sans-serif;--f-body:"DM Sans",system-ui,sans-serif;
+}
+:root[data-theme="dark"]{
+  --bg:#170245;--surface:#200C56;--tint:#2D2D83;--ink:#FFFFFF;--ink-2:#D0D5DD;--ink-3:#A9B0BF;--line:#33236E;--line-2:#4D3F8C;--accent:#A5A0FF;
+  --say:#7F78FF;--gap:#E64FB2;--na:#4E5668;
+  --s1:#3A2F8F;--s2:#5852C8;--s3:#7F78FF;--s4:#ABA6FF;--s5:#E2E0FF;
+  --v0:#4E5668;--v1:#5E2552;--v2:#9E3C82;--v3:#E64FB2;--v4:#FF9AD6;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--f-body);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--f-display);font-weight:500;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 0;border-bottom:1px solid var(--line);margin-bottom:40px}
+.eyebrow{font:500 13px/1.3 var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.intro{max-width:66ch;color:var(--ink-2);margin:12px 0 40px}
+button.theme{font:500 14px var(--f-body);border:1px solid var(--line-2);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 16px;cursor:pointer}
+.tier{margin:56px 0 20px;padding-top:24px;border-top:1px solid var(--line)}
+.tier h2{font-size:28px}
+.tier p{color:var(--ink-3);margin:6px 0 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:clamp(20px,3vw,36px);margin:20px 0;display:grid;gap:18px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;font-size:14px;color:var(--ink-3)}
+.meta .no{font:500 13px var(--f-display);color:var(--accent);letter-spacing:.04em}
+.meta .rep{padding:2px 10px;border-radius:999px;background:var(--tint);color:var(--ink-2)}
+.card h3{font-size:clamp(22px,2.6vw,30px);line-height:1.15}
+.why{font-size:15px;color:var(--ink-2);max-width:72ch;border-left:3px solid var(--accent);padding-left:14px}
+.why b{color:var(--ink)}
+.warn{border-left-color:var(--gap)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;list-style:none;margin:0;padding:0;font-size:14px;color:var(--ink-2)}
+.legend li{display:flex;align-items:center;gap:8px}
+.sw{width:12px;height:12px;border-radius:3px;flex-shrink:0}
+.sw.dot{border-radius:50%}
+.hatch{background:repeating-linear-gradient(135deg,var(--gap) 0 3px,transparent 3px 7px);box-shadow:inset 0 0 0 1.5px var(--gap)}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font-family:var(--f-body);fill:var(--ink-2)}
+svg .ax{fill:var(--ink-3);font-size:12px}
+svg .lab{font-size:13.5px;fill:var(--ink);font-weight:500}
+svg .q{font:500 12px var(--f-display);letter-spacing:.06em;text-transform:uppercase;fill:var(--ink-3)}
+svg .grid{stroke:var(--line);stroke-width:1}
+svg .mid{stroke:var(--line-2);stroke-width:1;stroke-dasharray:4 4}
+svg .pt{stroke:var(--surface);stroke-width:2.5}
+[data-tip]{cursor:default}
+#tip{position:fixed;pointer-events:none;z-index:50;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.35;padding:7px 10px;border-radius:8px;max-width:260px;opacity:0;transition:opacity .12s}
+#tip.on{opacity:1}
+.cols2{display:grid;gap:28px}
+@media(min-width:860px){.cols2{grid-template-columns:1fr 1fr}}
+.sub{font:500 13px var(--f-display);letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3);margin-bottom:10px}
+
+/* diverging */
+.dv{display:grid;gap:10px}
+.dv-head,.dv-row{display:grid;grid-template-columns:minmax(150px,1.1fr) 3fr 64px;gap:12px;align-items:center}
+.dv-head{font-size:12px;color:var(--ink-3)}
+.dv-head .ends{display:flex;justify-content:space-between}
+.dv-label{font-size:14px;color:var(--ink)}
+.dv-track{position:relative;height:26px}
+.dv-track::before{content:"";position:absolute;left:50%;top:-6px;bottom:-6px;width:1px;background:var(--line-2)}
+.dv-bar{position:absolute;top:0;height:100%;display:flex;align-items:center;font-size:12.5px;font-weight:600}
+.dv-bar.lo{right:50%;background:var(--gap);border-radius:4px 0 0 4px;margin-right:1px;justify-content:flex-start;padding-left:6px;color:#170245}
+.dv-bar.hi{left:50%;background:var(--say);border-radius:0 4px 4px 0;margin-left:1px;justify-content:flex-end;padding-right:6px;color:#fff}
+:root[data-theme="dark"] .dv-bar.hi{color:#170245}
+.dv-na{font-size:13px;color:var(--ink-3);text-align:right}
+.dv-net{font-size:13px;color:var(--ink-3)}
+
+/* funnel */
+.fn{display:grid;gap:6px}
+.fn-step{display:grid;grid-template-columns:1fr;gap:6px}
+.fn-cap{text-align:center;font-size:14px;color:var(--ink-2)}
+.fn-bar{height:52px;border-radius:6px;display:flex;align-items:center;justify-content:center;margin:0 auto;color:#fff}
+.fn-bar b{font:500 26px var(--f-display)}
+.fn-drop{display:flex;justify-content:center;align-items:center;gap:8px;font-size:13px;color:var(--ink-3);height:26px}
+.fn-drop span{color:var(--gap);font-weight:600}
+:root[data-theme="dark"] .fn-bar{color:#170245}
+
+/* units / waffle */
+.units{display:grid;grid-template-columns:repeat(13,1fr);gap:8px;max-width:520px}
+.units i{aspect-ratio:1;border-radius:50%;display:block}
+.waffle{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;max-width:300px}
+.waffle i{aspect-ratio:1;border-radius:3px;display:block}
+.big{font:500 clamp(44px,6vw,64px)/1 var(--f-display);letter-spacing:-.03em}
+.big small{display:block;font:400 15px/1.4 var(--f-body);color:var(--ink-2);letter-spacing:0;margin-top:8px;max-width:28ch}
+.split{display:grid;gap:28px;align-items:center}
+@media(min-width:760px){.split{grid-template-columns:auto 1fr}}
+
+/* strip */
+.strip{display:grid;gap:14px}
+.strip-row{display:grid;grid-template-columns:minmax(140px,200px) 1fr;gap:14px;align-items:center}
+.strip-label{font-size:14px;color:var(--ink)}
+.strip-label span{display:block;font-size:12px;color:var(--ink-3)}
+.strip-bar{display:flex;height:40px;gap:2px}
+.strip-bar > span{display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:600;color:#170245}
+.strip-bar > span:first-child{border-radius:4px 0 0 4px}
+.strip-bar > span:last-child{border-radius:0 4px 4px 0}
+.strip-bar .hatch{color:var(--ink);background-color:var(--surface)}
+.strip-bar .hatch b{background:var(--surface);padding:1px 6px;border-radius:4px}
+.strip-bar .dk{color:#fff}
+:root[data-theme="dark"] .strip-bar > span{color:#fff}
+:root[data-theme="dark"] .strip-bar .dk{color:#170245}
+
+/* heatmap */
+.hm{display:grid;grid-template-columns:150px repeat(6,1fr);gap:3px;font-size:13px}
+.hm .h{color:var(--ink-3);font-size:12px;text-align:center;padding-bottom:4px;align-self:end}
+.hm .r{color:var(--ink);display:flex;flex-direction:column;justify-content:center}
+.hm .r span{font-size:12px;color:var(--ink-3)}
+.hm .c{height:52px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-weight:600}
+.hm .sum{grid-column:2 / -1;display:grid;grid-template-columns:repeat(6,1fr);gap:3px}
+
+/* lollipop */
+.lp{display:grid;gap:4px}
+.lp-row{display:grid;grid-template-columns:minmax(200px,300px) 1fr 44px;gap:12px;align-items:center;min-height:34px;padding:2px 6px}
+.lp-label{font-size:14px;color:var(--ink-2)}
+.lp-track{position:relative;height:100%}
+.lp-stem{position:absolute;left:0;top:50%;height:2px;margin-top:-1px;background:var(--say);border-radius:2px}
+.lp-dot{position:absolute;top:50%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;background:var(--say);box-shadow:0 0 0 2px var(--surface)}
+.lp-val{font-size:14px;font-variant-numeric:tabular-nums;color:var(--ink);text-align:right}
+.lp-row.hl{background:color-mix(in srgb,var(--gap) 10%,transparent);border-radius:6px}
+.lp-row.hl .lp-label{color:var(--ink);font-weight:600}
+.lp-row.hl .lp-stem,.lp-row.hl .lp-dot{background:var(--gap)}
+.lp-note{font-size:13px;color:var(--ink-2);padding:2px 0 8px calc(min(300px,30%) + 18px)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div><div class="eyebrow">Commerce Gap Report · test file</div><h1 style="font-size:clamp(28px,4vw,40px);margin-top:6px">Alternative visualizations</h1></div>
+    <button class="theme" id="themeBtn" type="button">Dark mode</button>
+  </header>
+  <p class="intro">Mockups of the recommended swaps, built with the report's colors, type and data (n=141). Each card shows which chart it replaces and the story it should tell better. Hover over any mark for its value.</p>
+
+  <section class="tier"><div class="eyebrow">Tier 1</div><h2>Strongest picks</h2><p>Each of these makes the finding's story clearer.</p></section>
+
+  <!-- 1 -->
+  <article class="card">
+    <div class="meta"><span class="no">01 · QUADRANT SCATTER</span><span class="rep">Replaces Finding 06 · "Who's on each channel, and who grew there"</span></div>
+    <h3>The most-used channels aren't where growth is.</h3>
+    <ul class="legend"><li><span class="sw dot" style="background:var(--say)"></span>Above-average growth</li><li><span class="sw dot" style="background:var(--na)"></span>Below-average growth</li></ul>
+    <div id="f1"></div>
+    <p class="why"><b>Why it's better:</b> today's paired bars make readers compare two columns row by row. Here the "fewer brands, more growth" corner shows TikTok Shop and B2B portals at a glance. Dashed lines mark the averages across the eight channels.</p>
+  </article>
+
+  <!-- 2 -->
+  <article class="card">
+    <div class="meta"><span class="no">02 · USAGE × TRUST SCATTER</span><span class="rep">Combines Findings 01 + 02</span></div>
+    <h3>Near the money, AI is both rarely used and least trusted.</h3>
+    <ul class="legend"><li><span class="sw dot" style="background:var(--say)"></span>Discovery and service</li><li><span class="sw dot" style="background:var(--gap)"></span>Touches price or payment</li></ul>
+    <div id="f2"></div>
+    <p class="why"><b>Why it's better:</b> the report makes this point across two separate charts. Putting the five AI experiences the two questions share on one plane shows the "AI thins out near the money" story in one view. <b>Caveat:</b> the x-axis is use by the brand and the y-axis is the customer trust that leaders perceive, so the axis titles have to say that plainly.</p>
+  </article>
+
+  <!-- 2b -->
+  <article class="card">
+    <div class="meta"><span class="no">02b · DIVERGING BAR</span><span class="rep">Alternative for Finding 02 · "Perceived customer trust"</span></div>
+    <h3>Trust drops the closer AI gets to a payment.</h3>
+    <ul class="legend"><li><span class="sw" style="background:var(--gap)"></span>Low trust</li><li><span class="sw" style="background:var(--say)"></span>High or moderate trust</li><li><span class="sw" style="background:var(--na)"></span>Don't use it or don't know (set aside)</li></ul>
+    <div class="dv" id="f2b"></div>
+    <p class="why"><b>Why it's better:</b> splitting the bars at a zero line shows where trust turns negative. Personalized pricing is the only experience where low trust outweighs trust. The "don't use" share moves to the side so it doesn't dilute the comparison. <b>Note:</b> net trust doesn't fall evenly. Payments (+10) score above chatbots (+4).</p>
+  </article>
+
+  <!-- 3 -->
+  <article class="card">
+    <div class="meta"><span class="no">03 · STEP-DOWN FUNNEL</span><span class="rep">Replaces Finding 09 · "How aligned leadership is"</span></div>
+    <h3>Leadership is bought in. Budget hasn't followed.</h3>
+    <div class="fn" id="f3"></div>
+    <p class="why"><b>Why it's better:</b> the stacked bar asked readers to add 32 and 40 in their heads. The funnel puts the drop in plain view, from almost everyone being aligned to a third with budget, which is exactly what the headline says. It can reuse the hero's <code>.funnel</code> styles.</p>
+  </article>
+
+  <!-- 4 -->
+  <article class="card">
+    <div class="meta"><span class="no">04 · UNIT CHART</span><span class="rep">Replaces Finding 04 · "Feed audits, all vs. most confident"</span></div>
+    <h3>Of 39 leaders who are sure of their data, only 9 check it on a schedule.</h3>
+    <ul class="legend" id="f4l"></ul>
+    <div class="units" id="f4"></div>
+    <p class="why"><b>Why it's better:</b> each dot is one real respondent. "15 of the 39 most confident leaders have never audited or don't know" feels heavier than a 38% segment. Keep the all-respondents comparison as a single line of text below the chart.</p>
+  </article>
+
+  <section class="tier"><div class="eyebrow">Tier 2</div><h2>Good picks</h2><p>These add variety and make the story a little clearer.</p></section>
+
+  <!-- 5 -->
+  <article class="card">
+    <div class="meta"><span class="no">05 · BLIND-SPOT STRIP</span><span class="rep">Replaces Finding 07 · "Current checkout abandonment rate"</span></div>
+    <h3>Nearly a third of the "ready to grow" can't see their abandonment.</h3>
+    <ul class="legend"><li><span class="sw" style="background:var(--s1)"></span>Below 50%</li><li><span class="sw" style="background:var(--s2)"></span>50–60%</li><li><span class="sw" style="background:var(--s3)"></span>61–70%</li><li><span class="sw" style="background:var(--s4)"></span>71–80%</li><li><span class="sw" style="background:var(--s5)"></span>Above 80%</li><li><span class="sw hatch"></span>Don't know or don't track</li></ul>
+    <div class="strip" id="f5"></div>
+    <p class="why"><b>Why it's better:</b> the body copy's strongest point (30% of the "ready" don't track abandonment) finally appears in the chart. The hatched block marks missing data rather than a value. Cross-tab is from the CSV: readiness question × abandonment question.</p>
+  </article>
+
+  <!-- 6 -->
+  <article class="card">
+    <div class="meta"><span class="no">06 · HEATMAP</span><span class="rep">Would combine Finding 05's two charts</span></div>
+    <h3>Feed automation vs. hours spent on manual data work.</h3>
+    <div class="hm" id="f6"></div>
+    <p class="why warn"><b>Verdict: don't use this one.</b> I built it from the CSV to test the story, and it doesn't hold up. Teams that spend 11+ hours a week are about as common among manual feeds (20%) as partial (25%) or automated (21%). The heatmap would undercut the "manual feeds cost hours" link rather than prove it. Keep Finding 05's two charts separate, or try a different pairing such as company size × hours.</p>
+  </article>
+
+  <!-- 7 + 8 -->
+  <article class="card">
+    <div class="meta"><span class="no">07 + 08 · WAFFLES</span><span class="rep">Replace Finding 08 · "Integration impact" and Finding 06 · "Number of active channels"</span></div>
+    <div class="cols2">
+      <div>
+        <div class="sub">Integration failures, past 12 months</div>
+        <div class="split"><div class="big">54<span style="font-size:.5em">%</span><small>had an integration failure hurt sales or operations.</small></div><div class="waffle" id="f7"></div></div>
+        <ul class="legend" style="margin-top:16px" id="f7l"></ul>
+      </div>
+      <div>
+        <div class="sub">Active channels per brand</div>
+        <div class="split"><div class="big">82<span style="font-size:.5em">%</span><small>sell on four or more of eight major channels.</small></div><div class="waffle" id="f8"></div></div>
+        <ul class="legend" style="margin-top:16px"><li><span class="sw" style="background:var(--say)"></span>4–8 channels</li><li><span class="sw" style="background:var(--na)"></span>0–3 channels</li></ul>
+      </div>
+    </div>
+    <p class="why"><b>Why it's better:</b> both headlines are a single share ("more than half", "four in five"). A 100-square grid reads as "out of every 100 brands" without any reading of an axis. The integration waffle keeps the severity split through shading.</p>
+  </article>
+
+  <section class="tier"><div class="eyebrow">Tier 3</div><h2>Variety only</h2><p>Ranked lists, where bars are already right. The change here is in emphasis.</p></section>
+
+  <!-- 9 -->
+  <article class="card">
+    <div class="meta"><span class="no">09 · ANNOTATED LOLLIPOP</span><span class="rep">Replaces Finding 09 · "Where brands plan to increase investment"</span></div>
+    <h3>Media gets the money. The data underneath it comes fourth.</h3>
+    <div class="lp" id="f9"></div>
+    <p class="why"><b>Why it's better:</b> a lighter mark than the bars around it, and the annotation ties this chart back to Findings 04 and 05. The same treatment works for the migration and checkout-friction lists.</p>
+  </article>
+  <div style="height:80px"></div>
+</div>
+<div id="tip" role="tooltip"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const pc=v=>Math.round(v)+"%";
+
+/* ---------- scatter helper ---------- */
+function scatter(o){
+  const W=760,H=o.h||440,m={l:64,r:28,t:24,b:56};
+  const iw=W-m.l-m.r, ih=H-m.t-m.b;
+  const X=v=>m.l+(v-o.x[0])/(o.x[1]-o.x[0])*iw, Y=v=>m.t+ih-(v-o.y[0])/(o.y[1]-o.y[0])*ih;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.aria}">`;
+  if(o.zone) s+=o.zone(X,Y);
+  o.yt.forEach(v=>s+=`<line class="grid" x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${m.l-10}" y="${Y(v)+4}" text-anchor="end">${v}%</text>`);
+  o.xt.forEach(v=>s+=`<text class="ax" x="${X(v)}" y="${m.t+ih+20}" text-anchor="middle">${v}%</text>`);
+  s+=`<line stroke="var(--line-2)" x1="${m.l}" x2="${W-m.r}" y1="${m.t+ih}" y2="${m.t+ih}"/>`;
+  if(o.mid){s+=`<line class="mid" x1="${X(o.mid[0])}" x2="${X(o.mid[0])}" y1="${m.t}" y2="${m.t+ih}"/><line class="mid" x1="${m.l}" x2="${W-m.r}" y1="${Y(o.mid[1])}" y2="${Y(o.mid[1])}"/>`;}
+  (o.quads||[]).forEach(q=>s+=`<text class="q" x="${q.x==="l"?m.l+10:W-m.r-10}" y="${q.y==="t"?m.t+16:m.t+ih-10}" text-anchor="${q.x==="l"?"start":"end"}">${q.t}</text>`);
+  s+=`<text class="ax" x="${m.l+iw/2}" y="${H-8}" text-anchor="middle" style="font-size:13px;fill:var(--ink-2)">${o.xlab}</text>`;
+  s+=`<text class="ax" transform="translate(16 ${m.t+ih/2}) rotate(-90)" text-anchor="middle" style="font-size:13px;fill:var(--ink-2)">${o.ylab}</text>`;
+  o.pts.forEach(p=>{
+    const cx=X(p.x),cy=Y(p.y),a=p.a||"start",dx=p.dx??(a==="end"?-14:a==="middle"?0:14),dy=p.dy??5;
+    s+=`<g data-tip="${p.tip}"><circle cx="${cx}" cy="${cy}" r="20" fill="transparent"/><circle class="pt" cx="${cx}" cy="${cy}" r="8" fill="${p.c}"/><text class="lab" x="${cx+dx}" y="${cy+dy}" text-anchor="${a}">${p.label}</text></g>`;
+  });
+  return s+"</svg>";
+}
+
+/* 1 channels */
+const CH=[["Own website",97.2,73.0,"end",-14,-12],["Meta",83.0,51.3,"start",14,5],["Google Shopping",78.7,53.2,"end",-14,-8],["B2B / wholesale portal",68.8,73.2,"middle",0,-16],["Regional marketplaces",61.7,62.1,"start",14,5],["Retail media networks",57.4,51.9,"middle",0,24],["Amazon",49.6,58.6,"start",14,5],["TikTok Shop",41.1,67.2,"middle",0,-16]];
+const ax=CH.reduce((a,c)=>a+c[1],0)/CH.length, ay=CH.reduce((a,c)=>a+c[2],0)/CH.length;
+$("#f1").innerHTML=scatter({aria:"Scatter of channel adoption against revenue growth",x:[30,100],y:[45,80],xt:[30,40,50,60,70,80,90,100],yt:[50,60,70,80],mid:[ax,ay],
+  xlab:"Brands active on the channel →",ylab:"Of active brands, share that grew revenue →",
+  quads:[{x:"l",y:"t",t:"Fewer brands, more growth"},{x:"r",y:"b",t:"Crowded, slower growth"}],
+  pts:CH.map(c=>({label:c[0],x:c[1],y:c[2],a:c[3],dx:c[4],dy:c[5],c:c[2]>ay?"var(--say)":"var(--na)",tip:`${c[0]}: ${c[1]}% active · ${c[2]}% of them grew`}))});
+
+/* 2 usage x trust */
+const UT=[["AI-powered search",24.1,80.9,"middle",0,-16],["Product recommendations",39.7,74.5,"middle",0,26],["Chatbots and service",36.2,42.6,"start"],["Checkout and payments",7.8,36.9,"start",14,-10,1],["Personalized pricing",15.6,24.1,"start",14,5,1]];
+$("#f2").innerHTML=scatter({aria:"Scatter of AI use against perceived trust",x:[0,50],y:[0,100],xt:[0,10,20,30,40,50],yt:[0,25,50,75,100],
+  xlab:"Brands using AI for this today →",ylab:"Leaders who think customers trust it →",
+  zone:(X,Y)=>`<rect x="${X(0)}" y="${Y(50)}" width="${X(22)-X(0)}" height="${Y(0)-Y(50)}" rx="10" fill="var(--gap)" opacity=".09"/><text class="q" x="${X(1)}" y="${Y(3)}" style="fill:var(--gap)">Near the money</text>`,
+  pts:UT.map(u=>({label:u[0],x:u[1],y:u[2],a:u[3],dx:u[4],dy:u[5],c:u[6]?"var(--gap)":"var(--say)",tip:`${u[0]}: ${u[1]}% use · ${u[2]}% perceived trust`}))});
+
+/* 2b diverging */
+const TR=[["AI-powered search results",80.9,5.0,14.2],["AI product recommendations",74.5,14.9,10.6],["AI customer service and chatbots",42.6,38.3,19.1],["AI-assisted or agentic payments",36.9,27.0,36.2],["AI-driven personalized pricing",24.1,32.6,43.3]];
+$("#f2b").innerHTML=`<div class="dv-head"><span></span><span class="ends"><span>← Low trust</span><span>Trust →</span></span><span style="text-align:right">Don't use</span></div>`+
+  TR.map(([l,h,lo,na])=>{const net=Math.round(h-lo);return `<div class="dv-row" data-tip="${l}: ${h}% trust · ${lo}% low trust · ${na}% don't use or don't know"><span class="dv-label">${l}<br><span class="dv-net">Net ${net>0?"+":"−"}${Math.abs(net)}</span></span><span class="dv-track"><span class="dv-bar lo" style="width:${lo/2}%">${lo>=9?pc(lo):""}</span><span class="dv-bar hi" style="width:${h/2}%">${pc(h)}</span></span><span class="dv-na">${pc(na)}</span></div>`;}).join("");
+
+/* 3 funnel */
+const FN=[["At least somewhat aligned",99.3,"var(--s2)"],["Mostly or fully aligned",72.3,"var(--s4)"],["Aligned, with dedicated budget and ownership",31.9,"var(--gap)"]];
+$("#f3").innerHTML=FN.map((f,i)=>`${i?`<div class="fn-drop">▼ <span>−${Math.round(FN[i-1][1])-Math.round(f[1])} pts</span></div>`:""}<div class="fn-step" data-tip="${f[0]}: ${f[1]}%"><div class="fn-cap">${f[0]}</div><div class="fn-bar" style="width:${f[1]}%;background:${f[2]};${i===0?"color:#170245":""}"><b>${pc(f[1])}</b></div></div>`).join("");
+
+/* 4 units */
+const U=[["Audit on a schedule",9,"var(--s4)"],["Audited, not regularly",15,"var(--s2)"],["Never audited",12,"var(--gap)"],["Don't know",3,"var(--na)"]];
+$("#f4l").innerHTML=U.map(u=>`<li><span class="sw dot" style="background:${u[2]}"></span>${u[0]} <b>${u[1]}</b></li>`).join("");
+$("#f4").innerHTML=U.flatMap(u=>Array.from({length:u[1]},()=>`<i style="background:${u[2]}" data-tip="${u[0]}: ${u[1]} of 39"></i>`)).join("");
+
+/* 5 strip */
+const SK=["var(--s1)","var(--s2)","var(--s3)","var(--s4)","var(--s5)"],SL=["Below 50%","50–60%","61–70%","71–80%","Above 80%","Don't know or don't track"];
+const ST=[["All respondents","n=141",[43.3,14.2,12.1,4.3,3.5,22.7]],["Very or completely ready to grow","n=40",[40.0,12.5,10.0,2.5,5.0,30.0]]];
+$("#f5").innerHTML=ST.map(([l,n,v])=>`<div class="strip-row"><div class="strip-label">${l}<span>${n}</span></div><div class="strip-bar">${v.map((x,i)=>i===5?`<span class="hatch" style="flex-grow:${x}" data-tip="${SL[i]}: ${x}%"><b>${pc(x)}</b></span>`:`<span class="${i>=3?"dk":""}" style="flex-grow:${x};background:${SK[i]}" data-tip="${SL[i]}: ${x}%">${x>=9?pc(x):""}</span>`).join("")}</div></div>`).join("");
+
+/* 6 heatmap (row %) */
+const HH=["Under 2","2–5","6–10","11–20","20+","Don't know"];
+const HM=[["Manual or mostly manual",55,[12.7,40.0,25.5,10.9,9.1,1.8]],["Partially automated",67,[17.9,17.9,31.3,14.9,10.4,7.5]],["Mostly or fully automated",19,[26.3,26.3,10.5,15.8,5.3,15.8]]];
+const shade=v=>`color-mix(in srgb,var(--say) ${Math.round(v/40*100)}%,var(--surface))`;
+$("#f6").innerHTML=`<span></span>`+HH.map(h=>`<span class="h">${h} hrs</span>`).join("")+
+  HM.map(([l,n,v])=>`<span class="r">${l}<span>n=${n} · 11+ hrs: ${pc(v[3]+v[4])}</span></span>`+v.map((x,i)=>`<span class="c" style="background:${shade(x)};color:${x>22?"#fff":"var(--ink)"}" data-tip="${l}, ${HH[i]} hours/week: ${x}% of row">${pc(x)}</span>`).join("")).join("");
+
+/* 7 + 8 waffles */
+const IG=[["No or not sure",46,"var(--v0)"],["Yes, slightly",22,"var(--v1)"],["Yes, moderately",20,"var(--v2)"],["Yes, very",10,"var(--v3)"],["Yes, extremely",2,"var(--v4)"]];
+const waf=arr=>{const cells=arr.flatMap(a=>Array.from({length:a[1]},()=>a));return cells.reverse().map(a=>`<i style="background:${a[2]}" data-tip="${a[0]}: ${a[1]}%"></i>`).join("");};
+$("#f7").innerHTML=waf(IG);
+$("#f7l").innerHTML=IG.map(g=>`<li><span class="sw" style="background:${g[2]}"></span>${g[0]} <b>${g[1]}%</b></li>`).join("");
+$("#f8").innerHTML=waf([["0–3 channels",18,"var(--na)"],["4–8 channels",82,"var(--say)"]]);
+
+/* 9 lollipop */
+const IV=[["Paid social",51.8],["AI personalization and recommendations",48.9],["Google Shopping / Performance Max",46.8],["Product data and feed management",31.2,1],["Retail media",28.4],["Checkout and payment optimization",19.1],["Marketplace expansion",19.1],["International expansion",17.7],["Returns and logistics",12.1],["Headless or composable architecture",7.1]];
+$("#f9").innerHTML=IV.map(([l,v,h])=>`<div class="lp-row${h?" hl":""}" data-tip="${l}: ${v}% plan to increase"><span class="lp-label">${l}</span><span class="lp-track"><span class="lp-stem" style="width:${v/60*100}%"></span><span class="lp-dot" style="left:${v/60*100}%"></span></span><span class="lp-val">${pc(v)}</span></div>${h?`<div class="lp-note">↑ The foundation every other line depends on. 41% have never audited their feeds (Finding 04).</div>`:""}`).join("");
+
+/* tooltip */
+const tip=$("#tip");
+document.addEventListener("pointermove",e=>{const t=e.target.closest("[data-tip]");if(!t){tip.classList.remove("on");return;}tip.textContent=t.dataset.tip;tip.classList.add("on");const x=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8);tip.style.left=x+"px";tip.style.top=(e.clientY+16)+"px";});
+/* theme */
+const btn=$("#themeBtn");
+btn.onclick=()=>{const d=document.documentElement.dataset.theme==="dark";document.documentElement.dataset.theme=d?"light":"dark";btn.textContent=d?"Dark mode":"Light mode";};
+</script>
+</body>
+</html>
