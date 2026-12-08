@@ -3,6 +3,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>/* apply saved theme before first paint (cookie first, localStorage fallback) */
+(function(){var t=null;try{var m=document.cookie.match(/(?:^|; )gap-theme=(light|dark)/);t=m?m[1]:localStorage.getItem("gap-theme");}catch(e){}
+if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Commerce Gap Report 2026</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -58,17 +61,6 @@
 
   --r-sm:8px; --r-md:16px; --r-lg:24px;
 }
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#170245; --surface:#200C56; --tint:#2D2D83; --ink:#FFFFFF; --ink-2:#D0D5DD; --ink-3:#A9B0BF;
-    --line:#33236E; --line-2:#4D3F8C; --accent:#A5A0FF; --on-accent:#170245; --focus:#B3FF3D; --band-bg:#0D0128;
-    --say:#7F78FF; --on-say:#170245; --gap:#E64FB2; --on-gap:#170245; --na:#4E5668; --on-na:#FFFFFF;
-    --s1:#3A2F8F; --on-s1:#FFFFFF; --s2:#5852C8; --on-s2:#FFFFFF; --s3:#7F78FF; --on-s3:#170245; --s4:#ABA6FF; --on-s4:#170245; --s5:#E2E0FF; --on-s5:#170245;
-    --d1:#E64FB2; --on-d1:#170245; --d2:#9E3C82; --on-d2:#FFFFFF; --d3:#4E5668; --on-d3:#FFFFFF; --d4:#5852C8; --on-d4:#FFFFFF; --d5:#9D98FF; --on-d5:#170245;
-    --v0:#4E5668; --on-v0:#FFFFFF; --v1:#5E2552; --on-v1:#FFFFFF; --v2:#9E3C82; --on-v2:#FFFFFF; --v3:#E64FB2; --on-v3:#170245; --v4:#FF9AD6; --on-v4:#170245;
-    color-scheme:dark;
-  }
-}
 :root[data-theme="dark"]{
   --bg:#170245; --surface:#200C56; --tint:#2D2D83; --ink:#FFFFFF; --ink-2:#D0D5DD; --ink-3:#A9B0BF;
   --line:#33236E; --line-2:#4D3F8C; --accent:#A5A0FF; --on-accent:#170245; --focus:#B3FF3D; --band-bg:#0D0128;
@@ -102,7 +94,6 @@ p{margin:0}
 .brand{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--ink);flex-shrink:0}
 .brand img{height:30px;width:auto;display:block}
 .brand .logo-w{display:none}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .brand .logo-p{display:none}:root:not([data-theme="light"]) .brand .logo-w{display:block}}
 :root[data-theme="dark"] .brand .logo-p{display:none}
 :root[data-theme="dark"] .brand .logo-w{display:block}
 .brand-rule{width:1px;height:24px;background:var(--line-2)}
@@ -590,7 +581,7 @@ details.data summary:hover{color:var(--ink)}
       </div>
 
       <div class="funnel-card" aria-labelledby="fnTitle">
-        <div class="eyebrow" id="fnTitle">The readiness funnel</div>
+        <div class="eyebrow" id="fnTitle">How ready are ecommerce leaders to grow?</div>
         <ul class="legend"><li><span class="sw c-say"></span><span>Still in the group</span></li><li><span class="sw fn-drop-sw"></span><span>Drops out at this step</span></li></ul>
         <ol class="funnel">
           <li class="fn-row fn-base" style="--w:100;--prev:100" data-tip="All ecommerce leaders surveyed: 141">
@@ -1643,12 +1634,9 @@ paintMotion();arm();
 
 /* ---------------- theme toggle ---------------- */
 const themeBtn=$("#themeBtn");
-const mq=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null;
-const curTheme=()=>document.documentElement.dataset.theme||(mq&&mq.matches?"dark":"light");
+const curTheme=()=>document.documentElement.dataset.theme||"light";
 function paintTheme(){const d=curTheme()==="dark";themeBtn.classList.toggle("is-dark",d);themeBtn.setAttribute("aria-checked",String(d));}
-try{const t=localStorage.getItem("gap-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;}catch(e){}
-themeBtn.addEventListener("click",()=>{const n=curTheme()==="dark"?"light":"dark";document.documentElement.dataset.theme=n;try{localStorage.setItem("gap-theme",n);}catch(e){}paintTheme();});
-if(mq&&mq.addEventListener)mq.addEventListener("change",paintTheme);
+themeBtn.addEventListener("click",()=>{const n=curTheme()==="dark"?"light":"dark";document.documentElement.dataset.theme=n;try{localStorage.setItem("gap-theme",n);}catch(e){}try{document.cookie="gap-theme="+n+"; max-age=31536000; path=/; SameSite=Lax";}catch(e){}paintTheme();});
 paintTheme();
 
 /* ---------------- tooltip ---------------- */
