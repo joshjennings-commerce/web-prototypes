@@ -65,7 +65,6 @@ def ceil10(v, floor):
 def hrows(items, rs, floor, minv=0):
     """items: (label, column index, optional colour). Sorted descending."""
     rr = [{"label": l, "v": checked(rs, ci), **({"c": c} if c else {})} for l, ci, c in items]
-    rr.sort(key=lambda x: -x["v"])
     return rr, ceil10(max([x["v"] for x in rr] + [0]), floor)
 
 # ---------------------------------------------------------------- charts
@@ -86,6 +85,9 @@ CHANNELS = [("Own website", 55), ("Amazon", 56), ("Google Shopping", 57), ("Meta
             ("TikTok Shop", 59), ("Retail media networks", 60), ("B2B / wholesale portal", 61),
             ("Regional marketplaces", 62)]
 GROWN = ("Grown slightly", "Grown significantly")
+# display order, as in the published report
+CHANNEL_ORDER = [("Own website", 55), ("Meta", 58), ("Google Shopping", 57), ("B2B / wholesale portal", 61),
+                 ("Regional marketplaces", 62), ("Retail media networks", 60), ("Amazon", 56), ("TikTok Shop", 59)]
 
 def trust_row(rs, ci):
     hm = share(rs, lambda r: col(r, ci) in ("High trust", "Moderate trust"))
@@ -109,9 +111,9 @@ def compute(rs):
     cf = [("Recommendations and personalization", 22, None), ("Chatbot or AI customer service", 24, None),
           ("AI-assisted site search", 23, None), ("AI-assisted checkout or payments", 25, "gap")]
     def sec(items):
-        return sorted([{"label": l, "v": checked(rs, ci), **({"c": c} if c else {})} for l, ci, c in items], key=lambda x: -x["v"])
-    ai_rows = ([{"group": "Back-end", "note": f"{round(any_checked(rs, range(26, 30)))}% use any"}] + sec(be)
-               + [{"group": "Customer-facing", "note": f"{round(any_checked(rs, range(22, 26)))}% use any"}] + sec(cf)
+        return [{"label": l, "v": checked(rs, ci), **({"c": c} if c else {})} for l, ci, c in items]
+    ai_rows = ([{"group": "Back-end", "note": f"{int(100 * sum(1 for r in rs if any(col(r, c) for c in range(26, 30))) / len(rs) + 0.5) if rs else 0}% use any"}] + sec(be)
+               + [{"group": "Customer-facing", "note": f"{int(100 * sum(1 for r in rs if any(col(r, c) for c in range(22, 26))) / len(rs) + 0.5) if rs else 0}% use any"}] + sec(cf)
                + [{"group": "No AI"}, {"label": "Not using AI in ecommerce", "v": checked(rs, 21), "c": "na"}])
     mx = max(x.get("v", 0) for x in ai_rows)
     F["ai"] = {"type": "hbar", "max": ceil10(mx, 60), "keys": [{"label": "AI use", "c": "say"}, {"label": "Touches price or payment", "c": "gap"}, {"label": "Not using AI", "c": "na"}], "rows": ai_rows}
@@ -150,79 +152,31 @@ def compute(rs):
     F["chancount"] = {"type": "cols", "max": ceil10(max(cdist), 25), "keys": [{"label": f"Four or more channels ({four}%)", "c": "say"}, {"label": "Three or fewer", "c": "na"}],
                       "rows": [{"label": str(k), "v": cdist[k], **({"c": "na"} if k < 4 else {})} for k in range(9)]}
     chrows = []
-    for label, ci in CHANNELS:
+    for label, ci in CHANNEL_ORDER:
         act = [r for r in rs if col(r, ci) not in ("", "Not active on this channel")]
         chrows.append({"label": label, "a": pct(len(act), n), "b": share(act, lambda r, ci=ci: col(r, ci) in GROWN) if act else 0.0})
-    chrows.sort(key=lambda x: -x["a"])
     F["channels"] = {"type": "sm2", "cols": ["Active on the channel", "Grew revenue there"], "rows": chrows}
     av = dist(rs, 63, ["Below 50", "50–60", "61–70", "71–80", "Above 80", "I don't know"])
     F["abandon"] = {"type": "hbar", "max": ceil10(max(av), 50), "keys": [{"label": "Abandonment rate", "c": "say"}, {"label": "Not tracked", "c": "gap"}],
                     "rows": [{"label": l, "v": v, **({"c": "gap"} if l.startswith("Don't") else {})} for l, v in zip(["Below 50%", "50–60%", "61–70%", "71–80%", "Above 80%", "Don't know or don't track"], av)]}
     r_, m_ = hrows([("Poor mobile checkout", 70, None), ("Complex or lengthy checkout flow", 67, None), ("No buy now, pay later option", 71, None),
                     ("Limited B2B payment options", 68, None), ("Missing local payment methods", 66, None), ("B2B approval chain friction", 69, None),
-                    ("Cross-border payment limits", 72, None), ("None, checkout is performing well", 65, "na")], rs, 40)
+                    ("Cross-border payment and currency limits", 72, None), ("None, checkout performs well", 65, "na")], rs, 40)
     F["checkout"] = {"type": "hbar", "max": m_, "rows": r_}
     iv = dist(rs, 100, ["No / Not sure", "Yes — slightly", "Yes — moderately", "Yes — very", "Yes — extremely"])
     F["integ"] = {"type": "stack", "keys": [{"label": "No or not sure", "c": "v0"}, {"label": "Yes, slightly", "c": "v1"}, {"label": "Yes, moderately", "c": "v2"}, {"label": "Yes, very", "c": "v3"}, {"label": "Yes, extremely", "c": "v4"}],
                   "rows": [{"v": iv}]}
-    r_, m_ = hrows([("Data migration", 101, None), ("SEO and organic traffic", 102, None), ("Integrations and compatibility", 103, None), ("Design or theme rebuild", 104, None),
-                    ("Team training and adoption", 105, None), ("Timeline and project management", 106, None), ("Budget and hidden costs", 107, None), ("Vendor or agency management", 108, None)], rs, 80)
+    r_, m_ = hrows([("Data migration", 101, None), ("Integrations and compatibility", 103, None), ("Budget and hidden costs", 107, None), ("SEO and organic traffic", 102, None),
+                    ("Timeline and project management", 106, None), ("Team training and adoption", 105, None), ("Design or theme rebuild", 104, None), ("Vendor or agency management", 108, None)], rs, 80)
     F["migration"] = {"type": "hbar", "max": m_, "rows": r_}
     lv = dist(rs, 20, ["Fully aligned", "Mostly aligned", "Somewhat aligned", "Not aligned"])
     F["lead"] = {"type": "stack", "keys": [{"label": "Fully aligned, with budget and ownership", "c": "say"}, {"label": "Mostly aligned, investment lags", "c": "gap"}, {"label": "Somewhat aligned", "c": "s2"}, {"label": "Not aligned", "c": "na"}],
                  "rows": [{"v": lv}]}
-    r_, m_ = hrows([("Retail media", 41, None), ("Paid social", 42, None), ("Google Shopping / Performance Max", 43, None), ("Marketplace expansion", 44, None),
-                    ("AI personalization and recommendations", 45, None), ("Checkout and payment optimization", 46, None), ("Returns and logistics", 47, None),
-                    ("Product data and feed management", 48, "gap"), ("Headless / composable architecture", 49, None), ("International expansion", 50, None)], rs, 60)
+    r_, m_ = hrows([("Paid social", 42, None), ("AI personalization and recommendations", 45, None), ("Google Shopping / Performance Max", 43, None),
+                    ("Product data and feed management", 48, "gap"), ("Retail media", 41, None), ("Checkout and payment optimization", 46, None), ("Marketplace expansion", 44, None),
+                    ("International expansion", 50, None), ("Returns and logistics", 47, None), ("Headless or composable architecture", 49, None)], rs, 60)
     F["invest"] = {"type": "hbar", "max": m_, "keys": [{"label": "Planned increase", "c": "say"}, {"label": "Product data and feeds", "c": "gap"}], "rows": r_}
     return F
-
-# ---------------------------------------------------------------- data
-DATA = {"dims": [], "seg": {}}
-DATA["seg"]["all"] = {"label": "All respondents", "n": len(rows), "fig": compute(rows)}
-for dkey, dlabel, segs in DIMS:
-    DATA["dims"].append({"key": dkey, "label": dlabel, "segs": [s[0] for s in segs]})
-    for skey, slabel, pred in segs:
-        rs = [r for r in rows if pred(r)]
-        DATA["seg"][skey] = {"label": slabel, "n": len(rs), "fig": compute(rs)}
-
-# ---------------------------------------------------------------- check against the published report (All)
-pub = {
-    "gap": [75.2, 13.5, 90.1, 11.3, 73.8, 9.2, 63.8, 17.7, 72.3, 31.9, 27.7, 12.8],
-}
-g = DATA["seg"]["all"]["fig"]["gap"]["rows"]
-got = [x for r in g for x in (r["hi"][0], r["lo"][0])]
-bad = [(a, b) for a, b in zip(got, pub["gap"]) if abs(a - b) > 0.15]
-f = DATA["seg"]["all"]["fig"]
-checks = {
-    "trust search": (f["trust"]["rows"][0]["v"][0], 80.9), "trust payments hi": (f["trust"]["rows"][3]["v"][0], 36.9),
-    "feeds": (f["feeds"]["rows"][0]["v"], [17.7, 21.3, 47.5, 11.3, 2.1]), "lead": (f["lead"]["rows"][0]["v"], [31.9, 40.4, 27.0, 0.7]),
-    "organic": (f["organic"]["rows"][0]["v"], [27.7, 27.7, 24.8, 19.9]), "integ": (f["integ"]["rows"][0]["v"], [46.1, 22.0, 19.9, 9.9, 2.1]),
-    "audit": (f["audit"]["rows"][0]["v"], [12.8, 37.6, 41.1, 8.5]), "abandon": (f["abandon"]["rows"][0 if False else 0]["v"], 43.3),
-    "hours": ([r["v"] for r in f["hours"]["rows"]], [17.0, 27.7, 26.2, 13.5, 9.2, 6.4]),
-    "own site": (f["channels"]["rows"][0]["a"], 97.2), "tiktok b": ([r for r in f["channels"]["rows"] if r["label"] == "TikTok Shop"][0]["b"], 67.2),
-    "ai content": ([r for r in f["ai"]["rows"] if r.get("label") == "Product content generation"][0]["v"], 52.5),
-}
-def close(a, b):
-    if isinstance(a, list): return all(abs(x - y) <= 0.15 for x, y in zip(a, b)) and len(a) == len(b)
-    return abs(a - b) <= 0.15
-fails = [k for k, (a, b) in checks.items() if not close(a, b)]
-if bad or fails:
-    print("MISMATCH vs published report:", bad, fails)
-    for k in fails: print(" ", k, checks[k])
-    sys.exit(1)
-print("All-respondent numbers match the published report on", len(checks) + 1, "checks.")
-
-# ---------------------------------------------------------------- page
-style = src.split("<style>", 1)[1].split("</style>", 1)[0]
-helpers = src.split('const $=', 1)[1].split("/* ---------------- settings", 1)[0]
-helpers = "const $=" + helpers
-renderers = "/* ---------------- renderers" + src.split("/* ---------------- renderers", 1)[1].split("const R={hbar,stack,cols,dumbbell,sm2,ladders,units,waffle};", 1)[0] \
-    + "const R={hbar,stack,cols,dumbbell,sm2,ladders,units,waffle};"
-header = "<header class=\"top\">" + src.split('<header class="top">', 1)[1].split("<nav", 1)[0] + "\n" \
-    + "<nav class=\"nav\" aria-label=\"Page\"><a href=\"index.html\">Full report</a></nav>\n" \
-    + "<button" + src.split("</nav>", 1)[1].split("<button", 1)[1].split("</header>", 1)[0] + "</header>"
-early = src.split("<meta charset=\"utf-8\">\n", 1)[1].split("<meta name=\"viewport\"", 1)[0]
 
 CARDS = [
     ("gap", "Ready vs. really ready", "Stated readiness against what teams have in place. Each row pairs a confidence measure with a foundation measure.", "Readiness, AI, agentic, AEO, leadership and data-quality questions", True),
@@ -242,6 +196,103 @@ CARDS = [
     ("lead", "Leadership alignment on ecommerce infrastructure", "How aligned leadership is on the commercial impact.", "“How aligned is your leadership on the commercial impact of ecommerce infrastructure?”", False),
     ("invest", "Where brands plan to invest more", "Planned increases over the next 12 months.", "“Where are you planning to increase investment over the next 12 months?” Multiple answers allowed.", False),
 ]
+# ---------------------------------------------------------------- respondent-level data for the page
+# Only answer choices needed for the charts and the three audience fields are embedded.
+# No names, emails, IP addresses or free-text answers leave the CSV.
+NEEDED = sorted(set([18, 20, 37, 38, 39, 63, 100, 110, 112, 113, 114]
+                    + list(range(21, 36)) + list(range(41, 51)) + list(range(55, 63))
+                    + list(range(65, 73)) + list(range(101, 109))))
+opts, pos, mat = {}, {}, []
+for p, ci in enumerate(NEEDED):
+    vals = sorted({col(r, ci) for r in rows if col(r, ci)})
+    opts[str(ci)] = vals
+    pos[str(ci)] = p
+for r in rows:
+    row = []
+    for ci in NEEDED:
+        v = col(r, ci)
+        row.append(opts[str(ci)].index(v) if v else -1)
+    mat.append(row)
+seg_codes = [[next(k for k, s in enumerate(segs) if s[2](r)) for _, _, segs in DIMS] for r in rows]
+D = {"opts": opts, "pos": pos, "rows": mat, "seg": seg_codes,
+     "dims": [{"key": k, "label": l, "segs": [{"key": s[0], "label": s[1]} for s in segs]} for k, l, segs in DIMS]}
+
+# ---------------------------------------------------------------- tests
+# 1) All-respondent numbers must equal the published report.
+f = compute(rows)
+pubgap = [75.2, 13.5, 90.1, 11.3, 73.8, 9.2, 63.8, 17.7, 72.3, 31.9, 27.7, 12.8]
+got = [x for r in f["gap"]["rows"] for x in (r["hi"][0], r["lo"][0])]
+checks = {
+    "gap": (got, pubgap),
+    "trust search": (f["trust"]["rows"][0]["v"][0], 80.9), "trust payments hi": (f["trust"]["rows"][3]["v"][0], 36.9),
+    "feeds": (f["feeds"]["rows"][0]["v"], [17.7, 21.3, 47.5, 11.3, 2.1]), "lead": (f["lead"]["rows"][0]["v"], [31.9, 40.4, 27.0, 0.7]),
+    "organic": (f["organic"]["rows"][0]["v"], [27.7, 27.7, 24.8, 19.9]), "integ": (f["integ"]["rows"][0]["v"], [46.1, 22.0, 19.9, 9.9, 2.1]),
+    "audit": (f["audit"]["rows"][0]["v"], [12.8, 37.6, 41.1, 8.5]), "abandon": (f["abandon"]["rows"][0]["v"], 43.3),
+    "hours": ([r["v"] for r in f["hours"]["rows"]], [17.0, 27.7, 26.2, 13.5, 9.2, 6.4]),
+    "own site": (f["channels"]["rows"][0]["a"], 97.2), "tiktok b": ([r for r in f["channels"]["rows"] if r["label"] == "TikTok Shop"][0]["b"], 67.2),
+    "ai content": ([r for r in f["ai"]["rows"] if r.get("label") == "Product content generation"][0]["v"], 52.5),
+}
+def close(a, b):
+    if isinstance(a, list): return len(a) == len(b) and all(abs(x - y) <= 0.15 for x, y in zip(a, b))
+    return abs(a - b) <= 0.15
+import re as _re
+for _k in ["ai", "checkout", "invest", "migration", "abandon", "hours"]:
+    _m = _re.search(r"\n  " + _k + r":\{type.*?\]\}", src, _re.S).group(0)
+    _pub = [(l, float(v)) for l, v in _re.findall(r'label:"([^"]+)",v:([\d.]+)', _m)]
+    _mine = [(r["label"], r["v"]) for r in f[_k]["rows"] if "label" in r]
+    checks["rows " + _k] = ([v for _, v in _mine], [v for _, v in _pub])
+    if [l for l, _ in _mine] != [l for l, _ in _pub]:
+        print("Label/order differs from the report in", _k, [l for l, _ in _mine], [l for l, _ in _pub]); sys.exit(1)
+_m = _re.search(r"\n  channels:\{type.*?\]\}", src, _re.S).group(0)
+_pub = _re.findall(r'label:"([^"]+)",a:([\d.]+),b:([\d.]+)', _m)
+if [l for l, _, _ in _pub] != [r["label"] for r in f["channels"]["rows"]]:
+    print("Channel order differs from the report"); sys.exit(1)
+checks["rows channels"] = ([x for r in f["channels"]["rows"] for x in (r["a"], r["b"])], [float(x) for _, a, b in _pub for x in (a, b)])
+fails = [k for k, (a, b) in checks.items() if not close(a, b)]
+if fails:
+    print("MISMATCH vs published report:", fails); sys.exit(1)
+print("All-respondent numbers match the published report on", len(checks), "checks.")
+
+# 2) The browser-side code (explorer_compute.js) must agree with the Python oracle on many audiences.
+import itertools, subprocess, tempfile
+COMBOS = [{}] + [{d[0]: {s[0]}} for d in DIMS for s in d[2]] + [
+    {"size": {"small", "mid"}, "region": {"amer"}}, {"size": {"large"}, "region": {"emea", "apac"}, "model": {"b2b"}},
+    {"region": {"emea", "apac"}}, {"size": {"mid", "large"}, "model": {"other"}}, {"size": {"small"}, "region": {"apac"}, "model": {"b2b"}}]
+def members(sel):
+    return [i for i, c in enumerate(seg_codes) if all((not sel.get(d[0])) or d[2][c[k]][0] in sel[d[0]] for k, d in enumerate(DIMS))]
+oracle = [{"idx": members(sel)} for sel in COMBOS]
+for o in oracle:
+    o["out"] = compute([rows[i] for i in o["idx"]]) if len(o["idx"]) else None
+tmp = Path(tempfile.mkdtemp())
+(tmp / "d.json").write_text(json.dumps({"D": D, "oracle": oracle}, ensure_ascii=False))
+(tmp / "t.js").write_text(r"""
+const mk=require(process.argv[2]);const {D,oracle}=JSON.parse(require('fs').readFileSync(process.argv[3],'utf8'));
+const compute=mk(D);let bad=0;
+function eq(a,b,p){if(typeof a==='number'&&typeof b==='number'){if(Math.abs(a-b)>0.11){bad++;if(bad<8)console.log('num',p,a,b);}return;}
+ if(Array.isArray(a)&&Array.isArray(b)){if(a.length!==b.length){bad++;console.log('len',p);return;}a.forEach((x,i)=>eq(x,b[i],p+'['+i+']'));return;}
+ if(a&&b&&typeof a==='object'){const ka=Object.keys(a).sort(),kb=Object.keys(b).sort();if(ka.join()!==kb.join()){bad++;console.log('keys',p,ka,kb);return;}ka.forEach(k=>eq(a[k],b[k],p+'.'+k));return;}
+ if(a!==b){bad++;if(bad<8)console.log('val',p,a,b);}}
+oracle.forEach((o,k)=>{if(!o.out)return;const rs=o.idx.map(i=>D.rows[i]);eq(compute(rs),o.out,'combo'+k);});
+console.log(bad?('JS vs Python: '+bad+' differences'):('JS matches Python on '+oracle.length+' audience combinations'));process.exit(bad?1:0);
+""")
+res = subprocess.run(["node", str(tmp / "t.js"), str(here / "explorer_compute.js"), str(tmp / "d.json")], capture_output=True, text=True)
+print(res.stdout.strip() or res.stderr.strip())
+if res.returncode != 0: sys.exit(1)
+
+# ---------------------------------------------------------------- page
+style = src.split("<style>", 1)[1].split("</style>", 1)[0]
+helpers = "const $=" + src.split('const $=', 1)[1].split("/* ---------------- settings", 1)[0]
+renderers = "/* ---------------- renderers" + src.split("/* ---------------- renderers", 1)[1].split("const R={hbar,stack,cols,dumbbell,sm2,ladders,units,waffle};", 1)[0] \
+    + "const R={hbar,stack,cols,dumbbell,sm2,ladders,units,waffle};"
+_z = 'if(x<=0)return"";const k=keys[i];const show=x>=7;return `<span class="seg c-${k.c}${x<16?" sm":""}"'
+assert _z in renderers, "stackRow changed in report.html: update the explorer's zero-segment patch"
+renderers = renderers.replace(_z, 'const k=keys[i];const show=x>=7;return `<span class="seg c-${k.c}${x<16?" sm":""}${x<=0?" z":""}"')
+header = "<header class=\"top\">" + src.split('<header class="top">', 1)[1].split("<nav", 1)[0] + "\n" \
+    + "<nav class=\"nav\" aria-label=\"Page\"><a href=\"index.html\">Full report</a></nav>\n" \
+    + "<button" + src.split("</nav>", 1)[1].split("<button", 1)[1].split("</header>", 1)[0] + "</header>"
+early = src.split("<meta charset=\"utf-8\">\n", 1)[1].split("<meta name=\"viewport\"", 1)[0]
+compute_js = (here / "explorer_compute.js").read_text(encoding="utf-8").replace('if(typeof module!=="undefined")module.exports=makeCompute;\n', "")
+
 cards = "\n".join(
     f'''    <figure class="fig xcard{' xwide' if wide else ''}" id="c-{k}"><figcaption>{t}<span class="xsub">{sub}</span></figcaption>
       <div class="chart" data-fig="{k}" data-plain></div>
@@ -252,72 +303,144 @@ CSS_X = """
 .xhero{padding:clamp(28px,5vw,56px) 0 8px}
 .xhero h1{font-family:var(--f-display);font-weight:500;font-size:clamp(30px,4.4vw,52px);line-height:1.08;letter-spacing:-0.02em;margin:10px 0 14px;max-width:18ch}
 .xhero p{margin:0;max-width:62ch;color:var(--ink-2);font-size:17px}
-.xgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:20px;padding:28px 0 150px}
+.xlayout{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;padding:24px 0 260px;align-items:start}
+@media (min-width:1040px){.xlayout{grid-template-columns:minmax(0,1fr) 280px;gap:28px}}
+.xgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,480px),1fr));gap:20px;min-width:0}
 .xwide{grid-column:1/-1}
 .xcard{align-content:start}
 .xsub{display:block;margin-top:4px;font-family:var(--f-body);font-weight:400;font-size:15px;color:var(--ink-3);line-height:1.45}
 .xcard .src{margin:0;font-size:13px;line-height:1.5;color:var(--ink-3)}
 .xbase{display:inline-block;font-weight:600;color:var(--ink-2);margin-left:2px}
-.xnow{display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:7px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--line-2);font-size:14px;color:var(--ink-2)}
-.xnow b{color:var(--ink);font-weight:600}
-.xlow{display:none;color:var(--ink);background:var(--hl);color:var(--hl-ink);padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600}
-.xlow.on{display:inline}
+.xempty{padding:36px 8px;text-align:center;color:var(--ink-3);font-size:15px}
+.xlow{display:inline-block;background:var(--hl);color:var(--hl-ink);padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;line-height:1.5}
+/* population panel */
+.xpop{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:20px;display:grid;gap:14px;min-width:0}
+@media (min-width:1040px){.xpop{position:sticky;top:calc(88px + env(safe-area-inset-top,0px));max-height:calc(100vh - 250px);overflow:auto}}
+@media (max-width:1039px){.xpop{order:-1;position:sticky;top:calc(68px + env(safe-area-inset-top,0px));z-index:15;padding:10px 14px;grid-template-columns:auto 1fr;align-items:center;gap:4px 14px;border-radius:0 0 var(--r-md) var(--r-md);margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px)))}.xpop .pb,.xpop .pr,.xpop .pk{display:none}}
+.xpop .pk{font-family:var(--f-display);font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.xpop .pbig{font-family:var(--f-display);font-weight:500;font-size:56px;line-height:1;letter-spacing:-0.03em;color:var(--ink)}
+.xpop .pof{font-size:14px;color:var(--ink-3);margin-top:4px}
+.xpop .pdesc{font-size:14px;line-height:1.45;color:var(--ink-2)}
+.xpop .pb{display:grid;gap:12px}
+.xpop .pb h4{margin:0 0 6px;font-family:var(--f-display);font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.xpop .pbr{display:grid;grid-template-columns:minmax(0,1fr) 38px;gap:2px 8px;align-items:center;font-size:13.5px;color:var(--ink-2)}
+.xpop .pbr + .pbr{margin-top:6px}
+.xpop .pbr .t{grid-column:1/-1;height:6px;border-radius:4px;background:var(--tint);overflow:hidden}
+.xpop .pbr .t i{display:block;height:100%;background:var(--accent);border-radius:4px;transition:width .25s}
+.xpop .pbr b{font-weight:600;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.xreset{font:inherit;font-size:13px;font-weight:500;border:1px solid var(--line-2);background:transparent;color:var(--ink-2);border-radius:999px;padding:7px 14px;cursor:pointer;justify-self:start}
+.xreset:hover{border-color:var(--ink);color:var(--ink)}
+.xreset[disabled]{opacity:.4;cursor:default;border-color:var(--line-2)}
 /* fixed audience selector */
-.xsel{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:30;width:max-content;max-width:calc(100vw - 24px);
-  background:var(--surface);border:1px solid var(--line-2);border-radius:20px;box-shadow:0 10px 34px rgba(23,2,69,.18);padding:8px;display:grid;gap:6px;justify-items:center}
-.xsel-row{display:flex;gap:4px;flex-wrap:nowrap;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.xsel{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:30;width:max-content;max-width:calc(100vw - 20px);
+  background:var(--surface);border:1px solid var(--line-2);border-radius:20px;box-shadow:0 10px 34px rgba(23,2,69,.18);padding:8px 10px;display:grid;gap:2px}
+.xsel-row{display:flex;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:none}
 .xsel-row::-webkit-scrollbar{display:none}
-.xsel button{font:inherit;font-family:var(--f-display);font-weight:500;font-size:14px;line-height:1;white-space:nowrap;border:0;background:transparent;color:var(--ink-2);padding:10px 14px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
-.xsel button:hover{background:var(--tint);color:var(--ink)}
-.xsel button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
-.xsel button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-.xsel .n{font-weight:400;opacity:.75;font-size:12.5px}
-.xsel .dims button{font-size:13px;padding:7px 12px;color:var(--ink-3)}
-.xsel .dims button[aria-pressed="true"]{background:var(--tint);color:var(--ink)}
-.xsel .low::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--gap);display:inline-block}
-.xsel-row.segs[hidden]{display:none}
-@media (max-width:520px){.xsel button{padding:9px 10px;font-size:13px}.xsel .dims button{padding:7px 9px;font-size:12.5px}}
-.xcard .chart{transition:opacity .18s}
-.xcard .chart.swap{opacity:0}
-@media (prefers-reduced-motion:reduce){.xcard .chart{transition:none}}
+.xsel-lab{flex:0 0 58px;font-family:var(--f-display);font-weight:500;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.xsel button.chip{font:inherit;font-family:var(--f-display);font-weight:500;font-size:14px;line-height:1;white-space:nowrap;border:1px solid transparent;background:transparent;color:var(--ink-2);padding:9px 13px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.xsel button.chip:hover{background:var(--tint);color:var(--ink)}
+.xsel button.chip[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.xsel button.chip:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.xsel button.chip .n{font-weight:400;opacity:.75;font-size:12.5px;font-variant-numeric:tabular-nums}
+.xsel button.chip.zero{opacity:.45}
+@media (max-width:520px){.xsel{padding:6px 8px}.xsel-lab{flex-basis:46px;font-size:10.5px}.xsel button.chip{padding:8px 9px;font-size:13px;gap:5px}}
+@media (max-width:1039px){.xpop .pb,.xpop .pr,.xpop .pk{display:none}.xpop .pbig{font-size:34px}.xpop .pof{margin:0;font-size:13px}.xpop .pdesc{font-size:13px;grid-column:1/-1}}
+/* audience changes: bars, segments and dots move to their new values */
+.xcard{--xe:cubic-bezier(.22,.8,.26,1);--xd:.6s}
+.xcard .hb-bar{transition:width var(--xd) var(--xe)}
+.xcard .st-bar{border-radius:4px;overflow:hidden}
+.xcard .seg{border-radius:0!important;transition:flex-grow var(--xd) var(--xe)}
+.xcard .seg.z{min-width:0;margin-left:-2px}
+.xcard .col-bar{transition:height var(--xd) var(--xe)}
+.xcard .db-line{transition:left var(--xd) var(--xe),width var(--xd) var(--xe)}
+.xcard .db-dot,.xcard .db-val{transition:left var(--xd) var(--xe)}
+.xpop .pbr .t i{transition:width var(--xd,.6s) cubic-bezier(.22,.8,.26,1)}
+.xcard .chart.swap{opacity:0;transition:opacity .15s}
+.xcard .chart.swap-in{transition:opacity .25s}
+@media (prefers-reduced-motion:reduce){.xcard *,.xpop *{transition:none!important}}
 """
 
 JS_X = r"""
-const SEL=$("#xsel"),dimsEl=$(".dims",SEL),segsEl=$(".segs",SEL);
-const state={dim:"all",seg:"all"};
-try{const s=JSON.parse(localStorage.getItem("gap-explorer")||"null");if(s&&DATA.seg[s.seg]&&(s.dim==="all"||DATA.dims.some(d=>d.key===s.dim)))Object.assign(state,s);}catch(e){}
-const LOW=30;
+const CHIP={small:"Small",b2b:"B2B vertical",other:"Other verticals"};
+const LOW=30,MIN=5,TOTAL=DATA.rows.length;
+const compute=makeCompute(DATA);
+const SEL=$("#xsel"),POP=$("#xpop");
+const state={};DATA.dims.forEach(d=>state[d.key]=[]);
+try{const s=JSON.parse(localStorage.getItem("gap-explorer2")||"null");if(s)DATA.dims.forEach(d=>{if(Array.isArray(s[d.key]))state[d.key]=s[d.key].filter(k=>d.segs.some(x=>x.key===k));});}catch(e){}
+const inSel=(codes,except)=>DATA.dims.every((d,k)=>d.key===except||!state[d.key].length||state[d.key].includes(d.segs[codes[k]].key));
+const members=except=>{const out=[];DATA.seg.forEach((c,i)=>{if(inSel(c,except))out.push(i);});return out;};
+const isActive=()=>DATA.dims.some(d=>state[d.key].length);
 function paintSel(){
-  dimsEl.innerHTML=[{key:"all",label:"All respondents"},...DATA.dims].map(d=>`<button type="button" data-dim="${d.key}" aria-pressed="${d.key===state.dim}">${esc(d.label)}</button>`).join("");
-  const d=DATA.dims.find(x=>x.key===state.dim);
-  segsEl.hidden=!d;
-  segsEl.innerHTML=d?d.segs.map(k=>{const s=DATA.seg[k];return `<button type="button" data-seg="${k}" aria-pressed="${k===state.seg}"${s.n<LOW?` title="Small base: read with care"`:""}><span class="${s.n<LOW?"low":""}">${esc(s.label)}</span> <span class="n">n=${s.n}</span></button>`;}).join(""):"";
+  patch(SEL,DATA.dims.map(d=>{
+    const base=members(d.key);
+    return `<div class="xsel-row" role="group" aria-label="${esc(d.label)}"><span class="xsel-lab">${esc(d.short)}</span>${d.segs.map((s,j)=>{
+      const n=base.filter(i=>DATA.seg[i][DATA.dims.indexOf(d)]===j).length;
+      return `<button type="button" class="chip${n===0?" zero":""}" data-d="${d.key}" data-s="${s.key}" aria-pressed="${state[d.key].includes(s.key)}">${esc(CHIP[s.key]||s.label)} <span class="n">${n}</span></button>`;}).join("")}</div>`;
+  }).join(""));
 }
+function describe(){
+  const bits=DATA.dims.map(d=>{const ks=state[d.key];if(!ks.length)return null;return ks.map(k=>d.segs.find(s=>s.key===k).label).join(" or ");}).filter(Boolean);
+  return bits.length?bits.join(" · "):"Everyone surveyed";
+}
+function paintPop(idx){
+  const n=idx.length,low=n<LOW&&n>=MIN,none=n<MIN;
+  const flag=none?`<span class="xlow">Too few to chart</span>`:low?`<span class="xlow">Small base: read with care</span>`:"";
+  const breakdown=DATA.dims.map((d,k)=>`<div><h4>${esc(d.label)}</h4>${d.segs.map((s,j)=>{const c=idx.filter(i=>DATA.seg[i][k]===j).length;return `<div class="pbr"><span>${esc(s.label)}</span><b>${c}</b><span class="t"><i style="width:${n?c/n*100:0}%"></i></span></div>`;}).join("")}</div>`).join("");
+  patch(POP,`<div class="pk">Audience</div><div><div class="pbig" aria-live="polite">${n}</div><div class="pof">of ${TOTAL} respondents (${Math.round(n/TOTAL*100)}%)</div></div>
+    <div class="pdesc">${esc(describe())}${flag?`<div style="margin-top:8px">${flag}</div>`:""}</div>
+    <div class="pb">${breakdown}</div><button type="button" class="xreset pr" ${isActive()?"":"disabled"}>Reset to everyone</button>`);
+}
+const MOTION=!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
+const DUR=600,ease=t=>1-Math.pow(1-t,3);
+const NUM=/^([^0-9]*?)(\d+(?:\.\d+)?)(.*)$/s;
+function tween(node,from,to){
+  const a=NUM.exec(from),b=NUM.exec(to);
+  if(!MOTION||document.hidden||!a||!b||a[1]!==b[1]||a[3]!==b[3]||a[2]===b[2]){node._tw=(node._tw||0)+1;node.data=to;return;}
+  const x0=+a[2],x1=+b[2],dp=(b[2].split(".")[1]||"").length,t0=performance.now(),id=(node._tw||0)+1;node._tw=id;
+  const step=now=>{if(node._tw!==id)return;const t=Math.min(1,(now-t0)/DUR);node.data=b[1]+(x0+(x1-x0)*ease(t)).toFixed(dp)+b[3];if(t<1)requestAnimationFrame(step);};
+  requestAnimationFrame(step);
+  setTimeout(()=>{if(node._tw===id){node._tw++;node.data=to;}},DUR+80); /* lands on the final value even if frames are throttled */
+}
+const sameNode=(x,y)=>x.nodeType===y.nodeType&&(x.nodeType!==1||(x.tagName===y.tagName&&x.classList[0]===y.classList[0]));
+function morph(a,b,root){
+  if(a.nodeType===1&&!root){
+    for(const at of Array.from(a.attributes))if(!b.hasAttribute(at.name))a.removeAttribute(at.name);
+    for(const at of Array.from(b.attributes))if(a.getAttribute(at.name)!==at.value)a.setAttribute(at.name,at.value);
+  }
+  const ac=Array.from(a.childNodes),bc=Array.from(b.childNodes);
+  if(ac.length!==bc.length||ac.some((n,i)=>!sameNode(n,bc[i]))){a.replaceChildren(...bc);return;}
+  ac.forEach((n,i)=>{const m=bc[i];if(n.nodeType===3){if(n.data!==m.data)tween(n,n.data,m.data);}else if(n.nodeType===1)morph(n,m);});
+}
+function patch(el,html){const t=document.createElement(el.tagName);t.innerHTML=html;morph(el,t,true);} /* children only: the container keeps its own attributes */
 function renderAll(animate){
-  const seg=DATA.seg[state.seg],low=seg.n<LOW;
+  const idx=members(null),n=idx.length;
+  paintPop(idx);
+  const fig=n>=MIN?compute(idx.map(i=>DATA.rows[i])):null;
+  const low=n<LOW;
   $$("[data-fig]").forEach(el=>{
-    const s=seg.fig[el.dataset.fig];if(!s)return;
-    const html=R[s.type](s);
-    if(animate){el.classList.add("swap");setTimeout(()=>{el.innerHTML=html;el.classList.remove("swap");},140);}else el.innerHTML=html;
+    const html=fig?R[fig[el.dataset.fig].type](fig[el.dataset.fig]):`<div class="xempty">Only ${n} respondent${n===1?"":"s"} match this audience, too few to chart. Widen the audience to see this figure.</div>`;
+    const wasEmpty=!!el.querySelector(".xempty"),isEmpty=!fig;
+    if(!animate)el.innerHTML=html;
+    else if(wasEmpty!==isEmpty){el.classList.add("swap");setTimeout(()=>{el.innerHTML=html;el.classList.remove("swap");el.classList.add("swap-in");setTimeout(()=>el.classList.remove("swap-in"),260);},150);}
+    else patch(el,html);
     const b=$(".xbase",el.closest("figure"));
-    if(b)b.innerHTML=`Base: ${esc(state.seg==="all"?"all respondents":seg.label)} (n=${seg.n}).${low?' <span class="xlow on">Small base</span>':""}`;
+    if(b)patch(b,`Base: ${esc(isActive()?describe():"all respondents")} (n=${n}).${fig&&low?' <span class="xlow">Small base</span>':""}`);
   });
-  $("#xnow").innerHTML=`Showing <b>${esc(seg.label)}</b> · n=${seg.n}${low?' · <span class="xlow on">Small base: read with care</span>':""}`;
-  document.title=`Commerce Gap Report 2026 · ${seg.label}`;
 }
+function update(animate){paintSel();renderAll(animate);try{localStorage.setItem("gap-explorer2",JSON.stringify(state));}catch(e){}}
 SEL.addEventListener("click",e=>{
-  const b=e.target.closest("button");if(!b)return;
-  if(b.dataset.dim){const k=b.dataset.dim;if(k===state.dim)return;state.dim=k;state.seg=k==="all"?"all":DATA.dims.find(d=>d.key===k).segs[0];}
-  else if(b.dataset.seg){if(b.dataset.seg===state.seg)return;state.seg=b.dataset.seg;}
-  else return;
-  try{localStorage.setItem("gap-explorer",JSON.stringify(state));}catch(e){}
-  paintSel();renderAll(true);
+  const b=e.target.closest("button.chip");if(!b)return;
+  const d=DATA.dims.find(x=>x.key===b.dataset.d),cur=state[d.key],k=b.dataset.s;
+  state[d.key]=cur.includes(k)?cur.filter(x=>x!==k):cur.concat(k);
+  if(state[d.key].length===d.segs.length)state[d.key]=[]; /* every option picked = no filter */
+  update(true);
 });
-paintSel();renderAll(false);
+POP.addEventListener("click",e=>{if(e.target.closest(".xreset")){DATA.dims.forEach(d=>state[d.key]=[]);update(true);}});
+update(false);
 """
 
 page = f"""<!doctype html>
-<!-- GENERATED by src/build_explorer.py from the survey CSV and src/report.html. Edit the scripts, not this file. -->
+<!-- GENERATED by src/build_explorer.py from the survey CSV, src/explorer_compute.js and src/report.html. Edit those, not this file. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -335,21 +458,25 @@ page = f"""<!doctype html>
   <section class="xhero"><div class="wrap">
     <div class="eyebrow">The Commerce Gap Report 2026 · Audience explorer</div>
     <h1>The data, by audience.</h1>
-    <p>Every chart from the report, without the commentary. Pick an audience at the bottom of the screen and all figures update. Survey of 141 senior ecommerce decision-makers, fielded Sept 15–Oct 29, 2026.</p>
-    <div class="xnow" id="xnow" role="status" aria-live="polite"></div>
+    <p>Every chart from the report, without the commentary. Combine any company sizes, regions and business types at the bottom of the screen. The audience panel shows how many respondents you're looking at. Survey of 141 senior ecommerce decision-makers, fielded Sept 15–Oct 29, 2026.</p>
   </div></section>
-  <div class="wrap"><div class="xgrid">
+  <div class="wrap xlayout">
+    <div class="xgrid">
 {cards}
-  </div></div>
+    </div>
+    <aside class="xpop" id="xpop" aria-label="Respondents in this audience"></aside>
+  </div>
 </main>
-<div class="xsel" id="xsel" role="group" aria-label="Choose an audience"><div class="xsel-row dims"></div><div class="xsel-row segs"></div></div>
+<div class="xsel" id="xsel" role="group" aria-label="Choose an audience. Pick several options to combine them."></div>
 <div id="tip" role="tooltip"></div>
 <script>
 (function(){{
 "use strict";
 {helpers}
 {renderers}
-const DATA={json.dumps(DATA, ensure_ascii=False, separators=(",", ":"))};
+{compute_js}
+const DATA={json.dumps(D, ensure_ascii=False, separators=(",", ":"))};
+DATA.dims.forEach(d=>d.short={{size:"Size",region:"Region",model:"Type"}}[d.key]);
 {JS_X}
 const tip=$("#tip");
 document.addEventListener("pointermove",e=>{{
