@@ -302,6 +302,41 @@ p{margin:0}
 .sm2-cell .tag{display:none;font-size:12px;color:var(--ink-3)}
 @media (max-width:699px){.sm2-cell{grid-template-columns:88px minmax(0,1fr) 44px}.sm2-cell .tag{display:block}}
 
+/* view toggle: new chart vs. the original bars */
+.fig{position:relative}
+.vt{position:absolute;top:clamp(14px,2vw,22px);right:clamp(14px,2vw,22px);display:inline-flex;gap:2px;padding:2px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+.vt button{font:500 12px/1 var(--f-body);color:var(--ink-3);background:none;border:0;border-radius:999px;padding:6px 10px;cursor:pointer}
+.vt button:hover{color:var(--ink)}
+.vt button[aria-pressed="true"]{background:var(--tint);color:var(--ink)}
+.fig.has-vt figcaption{padding-right:128px}
+.vw[hidden],details.data[hidden]{display:none}
+
+/* scatter */
+.xy svg{display:block;overflow:visible}
+.xy text{font-family:var(--f-body);fill:var(--ink-2)}
+.xy .xy-tick{font-size:12px;fill:var(--ink-3);font-variant-numeric:tabular-nums}
+.xy .xy-title{font-size:13px;fill:var(--ink-2)}
+.xy .xy-lab{font-size:13.5px;font-weight:500;fill:var(--ink)}
+.xy .xy-q{font:500 11.5px var(--f-display);letter-spacing:.06em;text-transform:uppercase;fill:var(--ink-3)}
+.xy .xy-grid{stroke:var(--line)}
+.xy .xy-base{stroke:var(--line-2)}
+.xy .xy-mid{stroke:var(--line-2);stroke-dasharray:4 4}
+.xy .xy-pt{stroke:var(--surface);stroke-width:2.5}
+.xy g[data-tip]:hover .xy-pt{stroke:var(--ink);stroke-width:2}
+
+/* unit chart */
+.units{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:clamp(4px,1vw,8px);max-width:460px}
+.units i{display:block;aspect-ratio:1;border-radius:50%}
+.unit-note{font-size:14px;color:var(--ink-3);margin-top:16px}
+
+/* waffle */
+.waf{display:grid;gap:20px 32px;align-items:center}
+@media (min-width:560px){.waf{grid-template-columns:auto minmax(0,1fr)}}
+.waf-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;width:min(100%,300px)}
+.waf-grid i{display:block;aspect-ratio:1;border-radius:3px}
+.waf .legend{margin:0}
+@media (min-width:560px){.waf .legend{flex-direction:column;gap:10px}}
+
 /* data tables */
 details.data{font-size:14px;min-width:0;max-width:100%}
 details.data summary{cursor:pointer;color:var(--ink-3);width:max-content;max-width:100%}
@@ -670,15 +705,16 @@ details.data summary:hover{color:var(--ink)}
         <div class="f-body">
           <div class="prose">
             <p>We asked ecommerce leaders how much they think their customers trust five AI experiences. Search and recommendations score well. Chatbots split the room. Payments and pricing score lowest, and more than a third of respondents either don't use AI there or can't say.</p>
+            <p>Those are also the experiences where the fewest brands use AI today: 8% in checkout or payments and 16% in pricing. Low trust and low use sit together near the money.</p>
             <p class="caveat">This is what merchants believe about their customers, not what customers told us.</p>
           </div>
           <figure class="fig">
             <figcaption data-cap>Perceived customer trust, by AI experience.</figcaption>
-            <div class="chart" data-fig="trust"></div>
+            <div class="chart" data-fig="trust" data-alt="trust_xy"></div>
             <p class="src">“How much do you think your customers trust AI-driven experiences in the following areas?” Leaders' view of their customers. Base: all respondents (n=141).</p>
           </figure>
           <div class="why"><h4>💡 Why it matters</h4><p>Shoppers will let AI suggest things long before they let it pay for them. As agentic checkout rolls out, the brands that earn trust at the payment step will set the pace for everyone else.</p></div>
-          <p class="rn"><span class="rn-tag">Review</span><span>SM Q14. Report strand: BigCommerce. Researcher confidence: medium-high. Keep the "merchants believe" framing in every reuse of this stat.</span></p>
+          <p class="rn"><span class="rn-tag">Review</span><span>SM Q14. Report strand: BigCommerce. Researcher confidence: medium-high. Keep the "merchants believe" framing in every reuse of this stat. The scatter pairs Q14 trust with Q12 use; the use and trust items are worded differently (dynamic pricing vs. personalized pricing, site search vs. search results), so a researcher should sign off on the pairing.</span></p>
         </div>
       </article>
 
@@ -723,7 +759,7 @@ details.data summary:hover{color:var(--ink)}
           </div>
           <figure class="fig">
             <figcaption data-cap>Feed audits, all respondents vs. the most confident.</figcaption>
-            <div class="chart" data-fig="audit"></div>
+            <div class="chart" data-fig="audit" data-alt="audit_units"></div>
             <p class="src">“Has your organization ever conducted a formal audit of your product feed quality across your active channels?” Base: all respondents (n=141) and those very or completely confident in their product data (n=39).</p>
           </figure>
           <div class="why"><h4>💡 Why it matters</h4><p>Confidence that hasn't been tested is a guess. Disapproved and suppressed listings cost reach quietly, and you only find them if you look.</p></div>
@@ -742,6 +778,7 @@ details.data summary:hover{color:var(--ink)}
           <div class="prose">
             <p>The hours add up. <strong>23%</strong> of teams spend 11 or more hours a week on manual product-data tasks, more than a full working day.</p>
             <p>Manual feeds follow company size. Half of small businesses (50%) and nearly half of mid-market brands (47%) run them by hand, compared with 15% of large enterprises.</p>
+            <p>Enterprises that automate only partway carry the heaviest load. Among large enterprises, 83% of partially automated teams spend six or more hours a week on manual product-data work, against 30% of mostly or fully automated teams (directional, n=33).</p>
           </div>
           <figure class="fig">
             <figcaption data-cap>How teams manage feed updates and channel distribution.</figcaption>
@@ -754,7 +791,7 @@ details.data summary:hover{color:var(--ink)}
             <p class="src">“Approximately how many hours per week does your team spend on manual product data tasks?” Base: all respondents (n=141).</p>
           </figure>
           <div class="why"><h4>💡 Why it matters</h4><p>These teams already sell on five or more channels. Every channel multiplies the upkeep, and the hours go to maintenance instead of growth.</p></div>
-          <p class="rn"><span class="rn-tag">Review</span><span>SM Q33, Q34. Report strand: Feedonomics. Researcher confidence: high on the what. The survey doesn't say why teams haven't automated; flagged as a follow-up question for next year.</span></p>
+          <p class="rn"><span class="rn-tag">Review</span><span>SM Q33, Q34. Report strand: Feedonomics. Researcher confidence: high on the what. The survey doesn't say why teams haven't automated; flagged as a follow-up question for next year. New cut: the enterprise line (Q33 × Q34, large enterprises, 19 of 23 partial vs. 3 of 10 mostly or fully automated) isn't in the findings doc. Across all sizes the partial vs. manual difference is explained by company mix, so keep this enterprise-only.</span></p>
         </div>
       </article>
 
@@ -777,7 +814,7 @@ details.data summary:hover{color:var(--ink)}
           </figure>
           <figure class="fig">
             <figcaption data-cap>Who's on each channel, and who grew there.</figcaption>
-            <div class="chart" data-fig="channels"></div>
+            <div class="chart" data-fig="channels" data-alt="channels_xy"></div>
             <p class="src">“How has your revenue changed across each channel over the past 12 months?” Growth is the share of brands active on a channel that report slight or significant revenue growth there. Base: all respondents (n=141).</p>
           </figure>
           <div class="why"><h4>💡 Why it matters</h4><p>Brands already have the channels. The pressure now is running all of them on the same manual tooling.</p></div>
@@ -826,7 +863,7 @@ details.data summary:hover{color:var(--ink)}
           </div>
           <figure class="fig">
             <figcaption data-cap>Impact of integration failures in the past 12 months.</figcaption>
-            <div class="chart" data-fig="integ"></div>
+            <div class="chart" data-fig="integ" data-alt="integ_waf"></div>
             <p class="src">“In the past 12 months, has an integration failure affected your sales or operations? If yes, how significant was the impact?” Base: all respondents (n=141).</p>
           </figure>
           <figure class="fig">
@@ -1162,6 +1199,43 @@ const FIG={
   p_size:{type:"hbar",max:60,compact:true,rows:[{label:"Mid-market ($5M–$250M)",v:49.6},{label:"Large enterprise ($250M+)",v:27.7},{label:"Small business (under $5M)",v:22.7}]},
   p_region:{type:"hbar",max:60,compact:true,rows:[{label:"North America",v:58.2},{label:"Europe, Middle East and Africa",v:24.1},{label:"Asia-Pacific",v:17.7}]},
   p_role:{type:"hbar",max:60,compact:true,rows:[{label:"Head of marketing or demand gen",v:34.0},{label:"Director of ecommerce or digital",v:19.9},{label:"C-suite or VP",v:17.7},{label:"Operations, merchandising or logistics",v:13.5},{label:"Head of IT or engineering",v:5.0},{label:"Other",v:9.9}]},
+  /* alternative views: shown by default; the original bar chart sits behind the figure's toggle */
+  trust_xy:{type:"xy",view:"Scatter",tl:"AI experience",xname:"Brands using AI there",yname:"Perceived high or moderate trust",
+    cap:"AI use vs. perceived customer trust.",
+    src:"Use: “Where is AI currently deployed in your ecommerce operations?” Trust: share answering moderate or high to “How much do you think your customers trust AI-driven experiences in the following areas?” Pricing pairs dynamic pricing use with trust in personalized pricing. Base: all respondents (n=141).",
+    x:[0,50],y:[0,100],xt:[0,10,20,30,40,50],yt:[0,25,50,75,100],
+    xlab:"Brands using AI for this today →",ylab:"Leaders who think customers trust it →",
+    zone:{x:[0,22],y:[0,50],label:"Near the money"},
+    keys:[{label:"Discovery and service",c:"say"},{label:"Touches price or payment",c:"gap"}],
+    pts:[
+      {label:"AI-powered search",x:24.1,y:80.9,pos:"t"},
+      {label:"Product recommendations",short:"Recommendations",x:39.7,y:74.5,pos:"b"},
+      {label:"Chatbots and service",short:"Chatbots",x:36.2,y:42.6,pos:"r",npos:"t"},
+      {label:"Checkout and payments",short:"Payments",x:7.8,y:36.9,pos:"r",c:"gap"},
+      {label:"Personalized pricing",short:"Pricing",x:15.6,y:24.1,pos:"r",c:"gap"}
+    ]},
+  channels_xy:{type:"xy",view:"Scatter",tl:"Channel",xname:"Active on the channel",yname:"Grew revenue there (% of active)",
+    x:[30,100],y:[45,80],xt:[30,40,50,60,70,80,90,100],yt:[50,60,70,80],mid:true,
+    xlab:"Brands active on the channel →",ylab:"Of active brands, share that grew revenue →",
+    quads:[{at:"tl",t:"Fewer brands, more growth"},{at:"br",t:"Crowded, slower growth"}],
+    keys:[{label:"Above-average growth",c:"say"},{label:"Below-average growth",c:"na"},{label:"Average across channels",line:true}],
+    pts:[
+      {label:"Own website",short:"Website",x:97.2,y:73.0,pos:"t",npos:"b"},
+      {label:"Meta",x:83.0,y:51.3,pos:"r",npos:"b"},
+      {label:"Google Shopping",short:"Google",x:78.7,y:53.2,pos:"l",npos:"t"},
+      {label:"B2B / wholesale portal",short:"B2B portal",x:68.8,y:73.2,pos:"t"},
+      {label:"Regional marketplaces",short:"Regional mkts",x:61.7,y:62.1,pos:"r",npos:"t"},
+      {label:"Retail media networks",short:"Retail",x:57.4,y:51.9,pos:"b",npos:"l"},
+      {label:"Amazon",x:49.6,y:58.6,pos:"r",npos:"l"},
+      {label:"TikTok Shop",x:41.1,y:67.2,pos:"t"}
+    ]},
+  audit_units:{type:"units",view:"Dots",n:39,
+    cap:"Feed audits among the 39 leaders most confident in their product data.",
+    src:"“Has your organization ever conducted a formal audit of your product feed quality across your active channels?” Base: those very or completely confident in their product data (n=39). One dot per respondent.",
+    keys:[{label:"Audit on a schedule",c:"s4",n:9},{label:"Audited, not regularly",c:"s2",n:15},{label:"Never audited",c:"gap",n:12},{label:"Don't know",c:"na",n:3}],
+    note:"All respondents (n=141): 13% audit on a schedule and 41% have never audited."},
+  integ_waf:{type:"waffle",view:"Grid",
+    keys:[{label:"No or not sure",c:"v0",v:46},{label:"Yes, slightly",c:"v1",v:22},{label:"Yes, moderately",c:"v2",v:20},{label:"Yes, very",c:"v3",v:10},{label:"Yes, extremely",c:"v4",v:2}]},
   p_vert:{type:"hbar",max:60,compact:true,rows:[{label:"B2B and industrial",v:22.0},{label:"Apparel and fashion",v:17.0},{label:"Food and beverage",v:14.9},{label:"Home and décor",v:10.6},{label:"Branded manufacturer / DTC",v:7.8},{label:"Beauty and skincare",v:6.4},{label:"Consumer electronics",v:5.7},{label:"Other verticals",v:15.6}]}
 };
 
@@ -1227,6 +1301,46 @@ function legendLadder(keys,v){
   return `<ul class="legend">${keys.map((k,i)=>`<li><span class="sw c-${k.c}"></span><span>${esc(k.label)} <b>${pc(v[i])}</b></span></li>`).join("")}</ul>`;
 }
 
+/* scatter: drawn at the container's own width so text stays at its real size */
+function xy(s,W){
+  W=Math.max(300,Math.round(W||680));
+  const narrow=W<560, H=Math.round(Math.min(440,Math.max(320,W*.62)));
+  const m={l:narrow?50:62,r:12,t:14,b:50}, iw=W-m.l-m.r, ih=H-m.t-m.b;
+  const X=v=>m.l+(v-s.x[0])/(s.x[1]-s.x[0])*iw, Y=v=>m.t+ih-(v-s.y[0])/(s.y[1]-s.y[0])*ih;
+  const fs=narrow?12.5:13.5, tw=t=>t.length*fs*.56;
+  let g="";
+  if(s.zone){const z=s.zone;g+=`<rect x="${X(z.x[0])}" y="${Y(z.y[1])}" width="${X(z.x[1])-X(z.x[0])}" height="${Y(z.y[0])-Y(z.y[1])}" rx="10" fill="var(--gap)" opacity=".1"/><text class="xy-q" x="${X(z.x[0])+10}" y="${Y(z.y[0])-10}" style="fill:var(--gap)">${esc(z.label)}</text>`;}
+  s.yt.forEach(v=>g+=`<line class="xy-grid" x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="xy-tick" x="${m.l-10}" y="${Y(v)+4}" text-anchor="end">${v}%</text>`);
+  s.xt.forEach((v,i)=>{if(narrow&&i%2)return;g+=`<text class="xy-tick" x="${X(v)}" y="${m.t+ih+20}" text-anchor="middle">${v}%</text>`;});
+  g+=`<line class="xy-base" x1="${m.l}" x2="${W-m.r}" y1="${m.t+ih}" y2="${m.t+ih}"/>`;
+  let my=null;
+  if(s.mid){const mx=s.pts.reduce((a,p)=>a+p.x,0)/s.pts.length;my=s.pts.reduce((a,p)=>a+p.y,0)/s.pts.length;
+    g+=`<line class="xy-mid" x1="${X(mx)}" x2="${X(mx)}" y1="${m.t}" y2="${m.t+ih}"/><line class="xy-mid" x1="${m.l}" x2="${W-m.r}" y1="${Y(my)}" y2="${Y(my)}"/>`;}
+  (s.quads||[]).forEach(q=>{const L=q.at[1]==="l";g+=`<text class="xy-q" x="${L?m.l+10:W-m.r-8}" y="${q.at[0]==="t"?m.t+14:m.t+ih-10}" text-anchor="${L?"start":"end"}">${esc(q.t)}</text>`;});
+  g+=`<text class="xy-title" x="${m.l+iw/2}" y="${H-6}" text-anchor="middle">${esc(s.xlab)}</text>`;
+  g+=`<text class="xy-title" transform="translate(14 ${m.t+ih/2}) rotate(-90)" text-anchor="middle">${esc(s.ylab)}</text>`;
+  s.pts.forEach(p=>{
+    const lab=narrow&&p.short||p.label,cx=X(p.x),cy=Y(p.y),w=tw(lab),c=p.c||(my!==null&&p.y<my?"na":"say");
+    const fits={r:cx+14+w<=W-m.r,l:cx-14-w>=m.l,t:true,b:true};
+    const pos=[narrow&&p.npos||p.pos,"r","l","b"].find(k=>fits[k]);
+    let tx=cx,ty=cy+5,a="middle";
+    if(pos==="r"){tx=cx+14;a="start";}else if(pos==="l"){tx=cx-14;a="end";}
+    else{ty=pos==="t"?cy-15:cy+25;tx=Math.min(Math.max(cx,m.l+w/2),W-m.r-w/2);}
+    g+=`<g data-tip="${esc(p.label)}: ${pc1(p.x)} ${esc(s.xname.toLowerCase())} · ${pc1(p.y)} ${esc(s.yname.toLowerCase())}"><circle cx="${cx}" cy="${cy}" r="18" fill="transparent"/><circle class="xy-pt" cx="${cx}" cy="${cy}" r="8" fill="var(--${c})"/><text class="xy-lab" style="font-size:${fs}px" x="${tx}" y="${ty}" text-anchor="${a}">${esc(lab)}</text></g>`;
+  });
+  const lg=`<ul class="legend">${s.keys.map(k=>k.line?`<li><span class="sw" style="height:0;border-top:2px dashed var(--line-2);border-radius:0"></span><span>${esc(k.label)}</span></li>`:`<li><span class="sw c-${k.c}" style="border-radius:50%"></span><span>${esc(k.label)}</span></li>`).join("")}</ul>`;
+  return `${lg}<div class="xy" data-w="${W}"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(s.cap||s.xname+" vs. "+s.yname)}">${g}</svg></div>`;
+}
+function units(s){
+  const lg=`<ul class="legend">${s.keys.map(k=>`<li><span class="sw c-${k.c}" style="border-radius:50%"></span><span>${esc(k.label)} <b>${k.n}</b></span></li>`).join("")}</ul>`;
+  const dots=s.keys.flatMap(k=>Array.from({length:k.n},()=>`<i class="c-${k.c}" data-tip="${esc(k.label)}: ${k.n} of ${s.n} (${pc(k.n/s.n*100)})"></i>`)).join("");
+  return `${lg}<div class="units" role="img" aria-label="${s.n} dots, one per respondent">${dots}</div>${s.note?`<p class="unit-note">${esc(s.note)}</p>`:""}`;
+}
+function waffle(s){
+  const cells=[...s.keys].reverse().flatMap(k=>Array.from({length:k.v},()=>`<i class="c-${k.c}" data-tip="${esc(k.label)}: ${k.v}%"></i>`)).join("");
+  return `<div class="waf"><div class="waf-grid" role="img" aria-label="100 squares, one per percentage point">${cells}</div>${legend(s.keys,s.keys.map(k=>k.v))}</div>`;
+}
+
 /* data tables */
 function table(s){
   let head=[],body=[];
@@ -1234,23 +1348,50 @@ function table(s){
   else if(s.type==="stack"){head=[""].concat(s.keys.map(k=>k.label));body=s.rows.map(r=>[r.label||"All respondents"].concat(r.v.map(pc1)));}
   else if(s.type==="dumbbell"){head=["Area","Activity or confidence","Share","Foundation in place","Share","Gap (pts)"];body=s.rows.map(r=>[r.theme,r.hi[1],pc1(r.hi[0]),r.lo[1],pc1(r.lo[0]),(Math.round(r.hi[0])-Math.round(r.lo[0]))+""]);}
   else if(s.type==="sm2"){head=["Channel",s.cols[0],s.cols[1]+" (% of active)"];body=s.rows.map(r=>[r.label,pc1(r.a),pc1(r.b)]);}
+  else if(s.type==="xy"){head=[s.tl,s.xname,s.yname];body=s.pts.map(p=>[p.label,pc1(p.x),pc1(p.y)]);}
+  else if(s.type==="units"){head=["Answer","Respondents","Share"];body=s.keys.map(k=>[k.label,String(k.n),pc1(k.n/s.n*100)]);}
+  else if(s.type==="waffle"){head=["Answer","Share"];body=s.keys.map(k=>[k.label,pc1(k.v)]);}
   else if(s.type==="ladders"){head=["Question","Answer","Share"];s.items.forEach(it=>it.keys.forEach((k,i)=>body.push([it.label,k.label,pc1(it.v[i])])));}
   const th=head.map((x,i)=>`<th${i?' class="r"':''}>${esc(x)}</th>`).join("");
   const tb=body.map(r=>`<tr>${r.map((x,i)=>`<td${i&&/%$|^\d+$/.test(x)?' class="r"':''}>${esc(x)}</td>`).join("")}</tr>`).join("");
   return `<details class="data"><summary>View data table</summary><div class="tbl-wrap"><table><thead><tr>${th}</tr></thead><tbody>${tb}</tbody></table></div></details>`;
 }
 
-const R={hbar,stack,cols,dumbbell,sm2,ladders};
+const R={hbar,stack,cols,dumbbell,sm2,ladders,units,waffle};
+const draw=(s,el)=>s.type==="xy"?xy(s,el.clientWidth):R[s.type](s);
 let figN=0;
 $$("[data-fig]").forEach(el=>{
   const s=FIG[el.dataset.fig]; if(!s) return;
-  el.innerHTML=R[s.type](s);
+  const alt=FIG[el.dataset.alt];
   const fig=el.closest("figure");
-  if(fig){
-    figN++;
-    const cap=$("[data-cap]",fig); if(cap) cap.insertAdjacentHTML("afterbegin",`<b>Figure ${figN}.</b>`);
-    fig.insertAdjacentHTML("beforeend",table(s));
+  if(!alt){
+    el.innerHTML=R[s.type](s);
+    if(fig){figN++;const cap=$("[data-cap]",fig);if(cap)cap.insertAdjacentHTML("afterbegin",`<b>Figure ${figN}.</b>`);fig.insertAdjacentHTML("beforeend",table(s));}
+    return;
   }
+  /* figure with an alternative view; the original bars stay one click away */
+  el.innerHTML=`<div class="vw" data-view="alt"></div><div class="vw" data-view="bars" hidden>${R[s.type](s)}</div>`;
+  const altBox=$('[data-view="alt"]',el);
+  altBox.innerHTML=draw(alt,altBox);
+  if(alt.type==="xy"&&"ResizeObserver" in window){
+    new ResizeObserver(()=>{const w=altBox.clientWidth,cur=$(".xy",altBox);if(w&&cur&&Math.abs(w-cur.dataset.w)>6)altBox.innerHTML=xy(alt,w);}).observe(altBox);
+  }
+  if(!fig) return;
+  figN++;
+  const cap=$("[data-cap]",fig), src=$(".src",fig);
+  const text={alt:[alt.cap||cap.textContent,alt.src||(src&&src.innerHTML)],bars:[cap.textContent,src&&src.innerHTML]};
+  cap.innerHTML=`<b>Figure ${figN}.</b><span></span>`;
+  fig.classList.add("has-vt");
+  fig.insertAdjacentHTML("beforeend",table(alt).replace("<details",'<details data-view="alt"')+table(s).replace("<details",'<details data-view="bars"'));
+  fig.insertAdjacentHTML("afterbegin",`<div class="vt" role="group" aria-label="Chart style"><button type="button" data-v="alt">${esc(alt.view)}</button><button type="button" data-v="bars">Bars</button></div>`);
+  const show=v=>{
+    $$("[data-view]",fig).forEach(n=>n.hidden=n.dataset.view!==v);
+    $$(".vt button",fig).forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===v)));
+    $("span",cap).textContent=text[v][0];
+    if(src&&text[v][1])src.innerHTML=text[v][1];
+  };
+  $(".vt",fig).addEventListener("click",e=>{const b=e.target.closest("button");if(b)show(b.dataset.v);});
+  show("alt");
 });
 
 
