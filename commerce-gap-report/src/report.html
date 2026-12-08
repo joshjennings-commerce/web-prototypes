@@ -1,4 +1,7 @@
 <meta charset="utf-8">
+<script>/* apply saved theme before first paint (cookie first, localStorage fallback) */
+(function(){var t=null;try{var m=document.cookie.match(/(?:^|; )gap-theme=(light|dark)/);t=m?m[1]:localStorage.getItem("gap-theme");}catch(e){}
+if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Commerce Gap Report 2026</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -54,17 +57,6 @@
 
   --r-sm:8px; --r-md:16px; --r-lg:24px;
 }
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#170245; --surface:#200C56; --tint:#2D2D83; --ink:#FFFFFF; --ink-2:#D0D5DD; --ink-3:#A9B0BF;
-    --line:#33236E; --line-2:#4D3F8C; --accent:#A5A0FF; --on-accent:#170245; --focus:#B3FF3D; --band-bg:#0D0128;
-    --say:#7F78FF; --on-say:#170245; --gap:#E64FB2; --on-gap:#170245; --na:#4E5668; --on-na:#FFFFFF;
-    --s1:#3A2F8F; --on-s1:#FFFFFF; --s2:#5852C8; --on-s2:#FFFFFF; --s3:#7F78FF; --on-s3:#170245; --s4:#ABA6FF; --on-s4:#170245; --s5:#E2E0FF; --on-s5:#170245;
-    --d1:#E64FB2; --on-d1:#170245; --d2:#9E3C82; --on-d2:#FFFFFF; --d3:#4E5668; --on-d3:#FFFFFF; --d4:#5852C8; --on-d4:#FFFFFF; --d5:#9D98FF; --on-d5:#170245;
-    --v0:#4E5668; --on-v0:#FFFFFF; --v1:#5E2552; --on-v1:#FFFFFF; --v2:#9E3C82; --on-v2:#FFFFFF; --v3:#E64FB2; --on-v3:#170245; --v4:#FF9AD6; --on-v4:#170245;
-    color-scheme:dark;
-  }
-}
 :root[data-theme="dark"]{
   --bg:#170245; --surface:#200C56; --tint:#2D2D83; --ink:#FFFFFF; --ink-2:#D0D5DD; --ink-3:#A9B0BF;
   --line:#33236E; --line-2:#4D3F8C; --accent:#A5A0FF; --on-accent:#170245; --focus:#B3FF3D; --band-bg:#0D0128;
@@ -98,7 +90,6 @@ p{margin:0}
 .brand{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--ink);flex-shrink:0}
 .brand img{height:30px;width:auto;display:block}
 .brand .logo-w{display:none}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .brand .logo-p{display:none}:root:not([data-theme="light"]) .brand .logo-w{display:block}}
 :root[data-theme="dark"] .brand .logo-p{display:none}
 :root[data-theme="dark"] .brand .logo-w{display:block}
 .brand-rule{width:1px;height:24px;background:var(--line-2)}
@@ -585,7 +576,7 @@ details.data summary:hover{color:var(--ink)}
       </div>
 
       <div class="funnel-card" aria-labelledby="fnTitle">
-        <div class="eyebrow" id="fnTitle">The readiness funnel</div>
+        <div class="eyebrow" id="fnTitle">How ready are ecommerce leaders to grow?</div>
         <ul class="legend"><li><span class="sw c-say"></span><span>Still in the group</span></li><li><span class="sw fn-drop-sw"></span><span>Drops out at this step</span></li></ul>
         <ol class="funnel">
           <li class="fn-row fn-base" style="--w:100;--prev:100" data-tip="All ecommerce leaders surveyed: 141">
@@ -638,7 +629,7 @@ details.data summary:hover{color:var(--ink)}
         <li><span class="n num">75%</span><span class="t">rate their organization ready to grow over the next 12 to 18 months.<small>Moderately, very or completely ready</small></span><a href="#gap">See the gap →</a></li>
         <li><span class="n num">39%</span><span class="t">still manage product feeds manually or mostly by hand.</span><a href="#feeds">Finding 05 →</a></li>
         <li><span class="n num">23%</span><span class="t">don't track their checkout abandonment rate at all.</span><a href="#checkout">Finding 07 →</a></li>
-        <li><span class="n num">11%</span><span class="t">are very or completely confident their product data meets AI targeting requirements.<small>For AI-powered targeting and bidding on retail media</small></span><a href="#ai">Finding 01 →</a></li>
+        <li><span class="n num">44%</span><span class="t">are slightly or not at all confident their product data meets AI targeting requirements.<small>For AI-powered targeting and bidding on retail media</small></span><a href="#ai">Finding 01 →</a></li>
         <li><span class="n num">9%</span><span class="t">have made real changes to prepare for agentic shopping.<small>Structured data, agent-accessible checkout or APIs</small></span><a href="#ai-search">Finding 03 →</a></li>
       </ol>
     </div>
@@ -691,7 +682,7 @@ details.data summary:hover{color:var(--ink)}
         <div class="f-body">
           <div class="prose">
             <p>Most AI use sits behind the scenes. The single most common job is writing product content such as titles, descriptions and attributes (52%). Three in four use some back-end AI; 60% use something customer-facing.</p>
-            <p>Use thins out where money changes hands. 16% use AI to set prices and 8% use it in checkout or payments. And only <strong>11%</strong> are very or completely confident their product data meets the requirements of AI-powered targeting and bidding on retail media.</p>
+            <p>Use thins out where money changes hands. 16% use AI to set prices and 8% use it in checkout or payments. And <strong>44%</strong> are only slightly or not at all confident their product data meets the requirements of AI-powered targeting and bidding on retail media.</p>
           </div>
           <figure class="fig">
             <figcaption data-cap>Where AI is deployed today.</figcaption>
@@ -699,7 +690,7 @@ details.data summary:hover{color:var(--ink)}
             <p class="src">“Where is AI currently deployed in your ecommerce operations?” Base: all respondents (n=141). Multiple answers allowed.</p>
           </figure>
           <div class="why"><h4>💡 Why it matters</h4><p>A 90% adoption rate overstates how far most teams have gone. The low-risk, invisible work is done. The trust-sensitive work that agentic checkout will demand is still ahead, and it runs on product data few teams trust yet.</p></div>
-          <p class="rn"><span class="rn-tag">Review</span><span>SM Q12, Q13. Report strand: both. Researcher confidence: high. The 11% (Q13) sits here as the data side of AI adoption; it could also lead the product data finding.</span></p>
+          <p class="rn"><span class="rn-tag">Review</span><span>SM Q12, Q13. Report strand: both. Researcher confidence: high. The 44% (Q13) sits here as the data side of AI adoption; it could also lead the product data finding.</span></p>
         </div>
       </article>
 
@@ -972,7 +963,7 @@ details.data summary:hover{color:var(--ink)}
           <div class="links"><a href="https://feedonomics.com/product/advertising-feed-management/" target="_blank" rel="noopener">Feed management ↗</a><a href="https://feedonomics.com/product/" target="_blank" rel="noopener">Feedonomics platform ↗</a></div>
         </article>
         <article class="act">
-          <div class="why-stat"><b>11%</b>trust their data for AI targeting</div>
+          <div class="why-stat"><b>44%</b>lack confidence in their data for AI targeting</div>
           <h3>Make your catalog readable by machines.</h3>
           <p>Complete attributes, identifiers and enriched descriptions are what AI search, ad algorithms and shopping agents read. Fill the gaps before you scale AI-driven spend.</p>
           <div class="links"><a href="https://feedonomics.com/product/agentic-commerce/ai-data-enrichment/" target="_blank" rel="noopener">AI data enrichment ↗</a><a href="https://www.bigcommerce.com/product/catalog-enrichment/" target="_blank" rel="noopener">Catalog enrichment ↗</a></div>
@@ -1493,7 +1484,7 @@ const CITE=[
   ["75% of ecommerce leaders rate their organization moderately to completely ready to grow over the next 12 to 18 months.",ALL],
   ["76% of ecommerce leaders who say they're ready to grow have at least one basic gap: manual feeds, no feed audit, or untracked checkout abandonment.","Base: respondents who say they're ready to grow (n=106)"],
   ["90% of ecommerce organizations use AI somewhere in their operations, but only 8% use it in checkout or payments.",ALL],
-  ["Only 11% of ecommerce leaders are very or completely confident their product data meets the requirements of AI-powered targeting and bidding on retail media.",ALL],
+  ["44% of ecommerce leaders are only slightly or not at all confident their product data meets the requirements of AI-powered targeting and bidding on retail media.",ALL],
   ["39% of ecommerce teams still manage product feeds manually or mostly by hand. Only 13% are mostly or fully automated.",ALL],
   ["41% of ecommerce organizations have never run a formal audit of their product feed quality.",ALL],
   ["23% of ecommerce teams spend 11 or more hours a week on manual product-data tasks.",ALL],
@@ -1638,12 +1629,9 @@ paintMotion();arm();
 
 /* ---------------- theme toggle ---------------- */
 const themeBtn=$("#themeBtn");
-const mq=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null;
-const curTheme=()=>document.documentElement.dataset.theme||(mq&&mq.matches?"dark":"light");
+const curTheme=()=>document.documentElement.dataset.theme||"light";
 function paintTheme(){const d=curTheme()==="dark";themeBtn.classList.toggle("is-dark",d);themeBtn.setAttribute("aria-checked",String(d));}
-try{const t=localStorage.getItem("gap-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;}catch(e){}
-themeBtn.addEventListener("click",()=>{const n=curTheme()==="dark"?"light":"dark";document.documentElement.dataset.theme=n;try{localStorage.setItem("gap-theme",n);}catch(e){}paintTheme();});
-if(mq&&mq.addEventListener)mq.addEventListener("change",paintTheme);
+themeBtn.addEventListener("click",()=>{const n=curTheme()==="dark"?"light":"dark";document.documentElement.dataset.theme=n;try{localStorage.setItem("gap-theme",n);}catch(e){}try{document.cookie="gap-theme="+n+"; max-age=31536000; path=/; SameSite=Lax";}catch(e){}paintTheme();});
 paintTheme();
 
 /* ---------------- tooltip ---------------- */
