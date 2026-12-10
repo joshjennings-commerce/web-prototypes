@@ -13,6 +13,7 @@ Each prototype is self-contained in its own folder:
 |---|---|
 | Consolidated navigation concepts | `nav-consolidation/` |
 | Commerce Gap Report 2026 (concept) | `commerce-gap-report/` |
+| Customer stories website build spec | `customer-stories-spec/` |
 
 ## Adding a prototype
 

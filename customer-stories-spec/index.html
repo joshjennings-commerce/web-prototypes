@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer stories: website build spec</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --iris:#6058FF; --violet:#2D2D83; --indigo:#170245; --neon:#B3FF3D; --pearl:#F5F3F2; --lavender:#BFBFFF;
+  --bg:#FFFFFF; --surface:#F5F3F2; --surface-2:#ECEAF7; --text:#2B2A3D; --muted:#5E5C75; --heading:#2D2D83;
+  --line:#DCD9EE; --wf:#E4E2F0; --wf-strong:#C9C6E3; --wf-bg:#FBFAFE; --marker-bg:#170245; --marker-fg:#B3FF3D;
+  --accent:#6058FF; --chip-bg:#EEEDFF; --chip-fg:#2D2D83; --code-bg:#F1F0FA;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#120236; --surface:#1C0C47; --surface-2:#251457; --text:#E6E4FA; --muted:#B4B1D6; --heading:#FFFFFF;
+    --line:#3A2C70; --wf:#30216A; --wf-strong:#463690; --wf-bg:#180940; --marker-bg:#B3FF3D; --marker-fg:#170245;
+    --accent:#A5A0FF; --chip-bg:#2C1C66; --chip-fg:#DCDAFF; --code-bg:#22124F;
+    color-scheme: dark;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.55}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--iris);outline-offset:2px;border-radius:4px}
+
+/* Layout: the spec uses the same chapter navigation it asks Web to build */
+.page{display:grid;grid-template-columns:240px minmax(0,1fr);max-width:1240px;margin:0 auto}
+.toc{position:sticky;top:0;align-self:start;height:100vh;padding:40px 24px;border-right:1px solid var(--line)}
+.toc p{margin:0 0 12px;font-size:13px;color:var(--muted)}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc li a{display:block;padding:7px 10px;margin:0 -10px;border-radius:6px;color:var(--text);text-decoration:none;font-size:15px}
+.toc li a:hover{background:var(--surface)}
+.toc li a.sub{padding-left:22px;font-size:14px;color:var(--muted)}
+main{padding:48px 56px 96px;min-width:0}
+
+header.intro{padding-bottom:36px;border-bottom:4px solid var(--neon);margin-bottom:8px}
+header.intro h1{font-size:44px;line-height:1.08;letter-spacing:-0.02em;color:var(--heading);margin:0 0 16px;max-width:16ch}
+header.intro p{max-width:66ch;color:var(--muted);margin:0 0 8px;font-size:17px}
+.scope{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+.scope div{background:var(--surface);border-radius:10px;padding:12px 16px;min-width:220px}
+.scope strong{display:block;color:var(--heading);font-size:15px}
+.scope code{font-size:14px}
+
+section{padding-top:56px}
+h2{font-size:30px;letter-spacing:-0.01em;color:var(--heading);margin:0 0 8px}
+h3{font-size:20px;color:var(--heading);margin:36px 0 10px}
+h4{font-size:16px;color:var(--heading);margin:20px 0 6px}
+.lede{max-width:68ch;color:var(--muted);margin:0 0 24px}
+p{max-width:72ch}
+code{background:var(--code-bg);padding:1px 6px;border-radius:4px;font-family:inherit;font-weight:500}
+ul.rules{padding-left:20px;max-width:72ch}
+ul.rules li{margin:6px 0}
+
+/* Wireframe + annotations side by side */
+.annotated{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:36px;align-items:start;margin-top:12px}
+.wf{background:var(--wf-bg);border:1px solid var(--line);border-radius:14px;padding:18px;position:relative}
+.wf .blk{background:var(--wf);border-radius:6px}
+.bar{height:10px;background:var(--wf-strong);border-radius:4px;margin:6px 0}
+.bar.lg{height:18px}
+.bar.w90{width:90%}.bar.w75{width:75%}.bar.w60{width:60%}.bar.w45{width:45%}.bar.w30{width:30%}
+.zone{position:relative;border:1.5px dashed transparent;border-radius:10px;padding:10px;margin-bottom:10px}
+.zone.hl{border-color:var(--wf-strong)}
+.mk{position:absolute;top:-11px;left:-11px;width:24px;height:24px;border-radius:50%;background:var(--marker-bg);color:var(--marker-fg);font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;z-index:2}
+.notes{list-style:none;margin:0;padding:0}
+.notes li{display:grid;grid-template-columns:28px 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.notes li:first-child{border-top:0;padding-top:0}
+.notes .n{width:24px;height:24px;border-radius:50%;background:var(--marker-bg);color:var(--marker-fg);font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.notes strong{color:var(--heading)}
+.notes p{margin:2px 0 0;font-size:15px;color:var(--muted)}
+
+/* Hub wireframe parts */
+.logos{display:flex;gap:6px;margin-top:10px}
+.logos span{flex:1;height:16px;background:var(--wf);border-radius:4px}
+.btn{display:inline-block;background:var(--iris);color:#fff;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:700;margin-top:10px}
+.tabs{display:flex;gap:6px;background:var(--surface-2);padding:5px;border-radius:999px;width:max-content;max-width:100%;flex-wrap:wrap}
+.tabs button{font:inherit;font-size:13px;font-weight:700;border:0;background:transparent;color:var(--muted);padding:7px 14px;border-radius:999px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--bg);color:var(--heading);box-shadow:0 1px 0 var(--line)}
+.tabhint{font-size:12px;color:var(--muted);margin:6px 0 0 4px}
+.feat{display:grid;grid-template-columns:1.2fr 1fr;gap:10px;height:86px}
+.fbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;position:relative;z-index:3}
+.dd{position:relative}
+.dd > button{font:inherit;font-size:12px;font-weight:700;color:var(--heading);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;display:flex;gap:6px;align-items:center}
+.dd > button::after{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px)}
+.dd .menu{display:none;position:absolute;top:calc(100% + 6px);left:0;min-width:170px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;box-shadow:0 8px 24px rgba(23,2,69,.14);font-size:12px}
+.dd:hover .menu,.dd:focus-within .menu{display:block}
+.dd .menu label{display:flex;gap:6px;align-items:center;color:var(--muted);margin:4px 0}
+.dd .menu label i{width:10px;height:10px;border:1.5px solid var(--wf-strong);border-radius:2px;display:inline-block;flex:none}
+.fbar .reset{font-size:11px;color:var(--muted);text-decoration:underline;margin-left:4px}
+.fbar .tbd{font-size:12px;color:var(--muted);font-style:italic}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.card .img{height:40px;background:var(--wf)}
+.card .in{padding:6px 7px}
+.card .met{height:12px;width:40%;background:var(--iris);opacity:.55;border-radius:3px;margin:6px 0 4px}
+.more{text-align:center;margin-top:10px}
+.more span{display:inline-block;border:1.5px solid var(--wf-strong);border-radius:999px;padding:4px 14px;font-size:11px;color:var(--muted);font-weight:700}
+.wall{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.wall div{background:var(--wf);border-radius:6px;padding:8px 6px}
+.wall div b{display:block;width:60%;height:8px;background:var(--wf-strong);border-radius:3px;margin-bottom:6px}
+.wall div i{display:block;width:40%;height:10px;background:var(--iris);opacity:.55;border-radius:3px}
+
+/* Filter tables as chips */
+.ftab{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:12px}
+.ftab .row{display:grid;grid-template-columns:170px 1fr;border-top:1px solid var(--line)}
+.ftab .row:first-child{border-top:0}
+.ftab .row > div{padding:14px 16px}
+.ftab .name{background:var(--surface);font-weight:700;color:var(--heading)}
+.ftab .name small{display:block;font-weight:400;color:var(--muted);font-size:13px;margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{background:var(--chip-bg);color:var(--chip-fg);border-radius:999px;padding:3px 10px;font-size:13.5px}
+.chips span.removed{background:transparent;border:1.5px dashed var(--wf-strong);color:var(--muted);text-decoration:line-through}
+.chips span.renamed{outline:2px solid var(--neon);outline-offset:-2px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:22px;height:12px;border-radius:999px;background:var(--chip-bg)}
+.legend i.r{background:transparent;border:1.5px dashed var(--wf-strong)}
+.legend i.n{outline:2px solid var(--neon);outline-offset:-2px}
+
+/* Dependent filter example */
+.dep{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;background:var(--surface);border-radius:12px;padding:18px;margin-top:14px}
+.dep .box{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:14px}
+.dep .box b{color:var(--heading);display:block;margin-bottom:6px}
+.dep .on{color:var(--heading);font-weight:700}
+.dep .off{color:var(--muted);text-decoration:line-through;opacity:.7}
+.dep .arrow{font-size:22px;color:var(--iris)}
+
+/* Card spec */
+.cardspec{display:grid;grid-template-columns:260px 1fr;gap:28px;align-items:start;margin-top:12px}
+.bigcard{background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden;position:relative}
+.bigcard .img{height:110px;background:var(--wf)}
+.bigcard .in{padding:14px}
+.bigcard .logo{width:70px;height:14px;background:var(--wf-strong);border-radius:3px;margin-bottom:10px}
+.bigcard .num{font-size:26px;font-weight:700;color:var(--iris);line-height:1}
+.bigcard .lab{font-size:12px;color:var(--muted);margin:2px 0 10px}
+.bigcard .tags{display:flex;gap:6px}
+.bigcard .tags span{font-size:11px;background:var(--chip-bg);color:var(--chip-fg);border-radius:999px;padding:2px 8px}
+
+/* Story wireframe */
+.story .crumb{font-size:11px;color:var(--muted)}
+.story .logo{width:80px;height:16px;background:var(--wf-strong);border-radius:3px;margin:8px 0}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.metrics div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px}
+.metrics b{display:block;width:50%;height:14px;background:var(--iris);opacity:.6;border-radius:3px;margin-bottom:6px}
+.media{height:120px;background:var(--wf);border-radius:8px;display:flex;align-items:center;justify-content:center;margin-top:10px}
+.media span{width:38px;height:38px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--iris);font-size:14px}
+.banner{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:var(--surface-2);border-radius:8px;padding:10px;font-size:12px;color:var(--muted)}
+.banner b{display:block;color:var(--heading);font-size:12px}
+.hq{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center}
+.hq .face{width:44px;height:44px;border-radius:50%;background:var(--wf-strong)}
+.cols{display:grid;grid-template-columns:120px 1fr;gap:12px}
+.chap{font-size:11.5px}
+.chap div{padding:4px 6px;border-radius:4px;color:var(--muted)}
+.chap div.act{background:var(--chip-bg);color:var(--chip-fg);font-weight:700}
+.chap .cta{margin-top:10px;background:var(--indigo);color:#fff;border-radius:8px;padding:8px;font-size:11px}
+@media (prefers-color-scheme: dark){ .chap .cta{background:var(--surface-2)} }
+.chap .cta span{display:inline-block;margin-top:6px;background:var(--neon);color:var(--indigo);border-radius:999px;padding:3px 8px;font-weight:700}
+.qc{border-left:4px solid var(--iris);padding:6px 10px;margin:8px 0;background:var(--bg);border-radius:0 6px 6px 0}
+.tsbox{border:1.5px solid var(--wf-strong);border-radius:8px;padding:8px 10px;margin:8px 0;font-size:11px;color:var(--muted)}
+.tsbox b{color:var(--heading)}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.aag{border:1.5px solid var(--wf-strong);border-radius:8px;padding:10px;font-size:11.5px;color:var(--muted)}
+.aag b{color:var(--heading)}
+.foot{height:22px;background:var(--wf-strong);border-radius:6px;margin-top:6px;opacity:.6}
+
+/* Component detail blocks */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
+.panel{background:var(--surface);border-radius:12px;padding:18px 20px}
+.panel h4{margin-top:0}
+.panel p{font-size:15px;margin:6px 0}
+.ctademo{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:10px}
+.ctademo .t{font-weight:700;color:var(--heading);font-size:15px}
+.ctademo .b{display:inline-block;margin-top:10px;border-radius:999px;padding:7px 14px;font-weight:700;font-size:13px}
+.ctademo .b.tofu{background:var(--neon);color:var(--indigo)}
+.ctademo .b.bofu{background:var(--iris);color:#fff}
+.aagfull{border:2px solid var(--violet);border-radius:12px;padding:20px 22px;margin-top:14px;background:var(--bg)}
+@media (prefers-color-scheme: dark){ .aagfull{border-color:var(--lavender)} }
+.aagfull h4{margin:0 0 10px;font-size:18px}
+.aagfull dl{margin:0;display:grid;grid-template-columns:110px 1fr;gap:8px 16px}
+.aagfull dt{font-weight:700;color:var(--heading)}
+.aagfull dd{margin:0;color:var(--text)}
+.example-tag{display:inline-block;font-size:12px;color:var(--muted);margin-top:10px}
+
+/* Tables */
+.tbl{width:100%;border-collapse:collapse;margin-top:14px;font-size:14.5px}
+.tbl th{text-align:left;background:var(--violet);color:#fff;padding:10px 12px;font-weight:700}
+.tbl td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl tr.group td{background:var(--surface-2);font-weight:700;color:var(--heading);padding:8px 12px}
+.tbl td:first-child{font-weight:700;color:var(--heading)}
+.req{display:inline-block;white-space:nowrap;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px}
+.req.y{background:var(--neon);color:var(--indigo)}
+.req.n{background:var(--chip-bg);color:var(--chip-fg)}
+.req.c{background:transparent;border:1.5px solid var(--wf-strong);color:var(--muted)}
+.tblwrap{overflow-x:auto}
+
+/* Global rules + open items */
+.rulegrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:14px}
+.rule{background:var(--surface);border-radius:12px;padding:16px 18px}
+.rule h4{margin:0 0 6px}
+.rule p{margin:0;font-size:15px;color:var(--muted)}
+.rule.key{background:var(--indigo);color:#fff}
+.rule.key h4{color:var(--neon)}
+.rule.key p{color:#DCDAFF}
+.open{border:1px solid var(--line);border-radius:12px;margin-top:14px;overflow:hidden}
+.open div{display:grid;grid-template-columns:220px 1fr;gap:16px;padding:14px 18px;border-top:1px solid var(--line)}
+.open div:first-child{border-top:0}
+.open b{color:var(--heading)}
+.open span{color:var(--muted)}
+
+@media (max-width:980px){
+  .page{grid-template-columns:1fr}
+  .toc{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:20px}
+  .toc ol{display:flex;flex-wrap:wrap;gap:4px 12px}
+  .toc li a.sub{display:none}
+  main{padding:32px 20px 72px}
+  .annotated,.cardspec,.duo,.rulegrid{grid-template-columns:1fr}
+  header.intro h1{font-size:34px}
+}
+@media (max-width:560px){
+  .cols{grid-template-columns:1fr}
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .ftab .row,.open div{grid-template-columns:1fr}
+  .dep{grid-template-columns:1fr}
+  .dep .arrow{transform:rotate(90deg);justify-self:center}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="toc" aria-label="Spec sections">
+    <p>Customer stories build spec</p>
+    <ol>
+      <li><a href="#hub">1. Hub page</a></li>
+      <li><a class="sub" href="#hub-filters">Filters by tab</a></li>
+      <li><a class="sub" href="#hub-card">Story card</a></li>
+      <li><a href="#story">2. Story page</a></li>
+      <li><a class="sub" href="#story-components">Components</a></li>
+      <li><a href="#cms">3. CMS fields</a></li>
+      <li><a href="#rules">4. Global rules</a></li>
+      <li><a href="#open">5. Open items</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <header class="intro">
+      <h1>Customer stories: website build spec</h1>
+      <p>Two templates for the combined BigCommerce and Feedonomics site. This covers structure, components, behavior and CMS fields. Copy, quotes and metrics are owned by Customer Marketing.</p>
+      <div class="scope">
+        <div><strong>Hub</strong><code>domain.com/customers</code></div>
+        <div><strong>Story page</strong><code>domain.com/customers/[company]</code></div>
+      </div>
+    </header>
+
+    <!-- ============ HUB ============ -->
+    <section id="hub" aria-labelledby="hub-h">
+      <h2 id="hub-h">1. Hub page</h2>
+      <p class="lede">One page, three tabs. The tabs switch the cards and filters in place, and the URL stays <code>domain.com/customers</code>. Try the tabs in the wireframe to see the filter row change.</p>
+
+      <div class="annotated">
+        <div class="wf" aria-label="Hub page wireframe">
+          <div class="zone hl"><span class="mk">1</span>
+            <div class="bar lg w60"></div><div class="bar w75"></div>
+            <div class="logos"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+            <span class="btn">Get a demo</span>
+          </div>
+          <div class="zone hl"><span class="mk">2</span>
+            <div class="tabs" role="tablist" aria-label="Wireframe tabs">
+              <button role="tab" aria-selected="true" data-tab="bc">BigCommerce</button>
+              <button role="tab" aria-selected="false" data-tab="fdx">Feedonomics</button>
+              <button role="tab" aria-selected="false" data-tab="ag">Agency</button>
+            </div>
+            <p class="tabhint">Switching tabs swaps the filter row and clears selections.</p>
+          </div>
+          <div class="zone hl"><span class="mk">3</span>
+            <div class="feat"><div class="blk"></div><div><div class="bar w90"></div><div class="bar w75"></div><div class="bar w45"></div><div class="met" style="height:14px;width:35%;background:var(--iris);opacity:.55;border-radius:3px;margin-top:10px"></div></div></div>
+          </div>
+          <div class="zone hl"><span class="mk">4</span>
+            <div class="fbar" id="fbar" aria-live="polite"></div>
+            <p class="tabhint" style="margin:0">Hover or click a filter to open it. Closed filters take no space.</p>
+          </div>
+          <div class="zone hl"><span class="mk">5</span>
+              <div class="grid">
+                <div class="card"><div class="img"></div><div class="in"><div class="bar w75"></div><div class="met"></div></div></div>
+                <div class="card"><div class="img"></div><div class="in"><div class="bar w60"></div><div class="met"></div></div></div>
+                <div class="card"><div class="img"></div><div class="in"><div class="bar w90"></div><div class="met"></div></div></div>
+                <div class="card"><div class="img"></div><div class="in"><div class="bar w60"></div><div class="met"></div></div></div>
+                <div class="card"><div class="img"></div><div class="in"><div class="bar w75"></div><div class="met"></div></div></div>
+                <div class="card"><div class="img"></div><div class="in"><div class="bar w45"></div><div class="met"></div></div></div>
+              </div>
+              <div class="more"><span>Show more</span></div>
+          </div>
+          <div class="zone hl" style="margin-top:12px"><span class="mk">6</span>
+            <div class="wall"><div><b></b><i></i></div><div><b></b><i></i></div><div><b></b><i></i></div><div><b></b><i></i></div><div><b></b><i></i></div></div>
+          </div>
+          <div class="zone hl" style="margin-bottom:0"><span class="mk">7</span>
+            <div class="bar lg w45" style="margin:0 auto 4px"></div><div style="text-align:center"><span class="btn">Get a demo</span></div>
+          </div>
+        </div>
+
+        <ol class="notes">
+          <li><span class="n">1</span><div><strong>Hero</strong><p>Headline, one supporting line, a strip of customer logos, one CTA.</p></div></li>
+          <li><span class="n">2</span><div><strong>Tabs</strong><p>BigCommerce, Feedonomics, Agency. Content switches in place; the URL never changes. Default tab is an open item.</p></div></li>
+          <li><span class="n">3</span><div><strong>Featured story</strong><p>One per tab, set by a toggle in the CMS. The CMS allows only one featured story per tab.</p></div></li>
+          <li><span class="n">4</span><div><strong>Filters</strong><p>A row of dropdowns above the grid, as on Webflow. Each opens on hover or click and takes no space when closed. Each tab has its own set (below). No search bar.</p></div></li>
+          <li><span class="n">5</span><div><strong>Card grid</strong><p>9 cards, newest first, sorted by a hidden publish date. "Show more" loads the next 9.</p></div></li>
+          <li><span class="n">6</span><div><strong>Logo and metric wall</strong><p>A shared site-wide component. Each logo is paired with one metric. Edit once, and every page using it updates.</p></div></li>
+          <li><span class="n">7</span><div><strong>Closing CTA</strong></div></li>
+        </ol>
+      </div>
+
+      <h3>One tab per story</h3>
+      <ul class="rules">
+        <li>Every story belongs to exactly one tab, set by the <strong>Tab</strong> field in the CMS: BigCommerce, Feedonomics or Agency.</li>
+        <li>Stories cover one product each. A customer that uses both products gets separate stories, one per tab.</li>
+        <li>A story is only tagged against its own tab's filters.</li>
+      </ul>
+
+      <h3 id="hub-filters">Filters by tab</h3>
+      <p>The filter row changes with the tab. Each filter is a dropdown holding a multi-select checkbox list. Each tab keeps its own industry list; they are intentionally different.</p>
+      <div class="legend"><span><i></i> Keep</span><span><i class="n"></i> Renamed</span><span><i class="r"></i> Removed</span></div>
+
+      <h4>BigCommerce tab</h4>
+      <div class="ftab">
+        <div class="row"><div class="name">Industry<small>Change from single-select to multi-select</small></div><div class="chips">
+          <span>Automotive</span><span>B2B &amp; Industrial</span><span>Collectables &amp; Hobbies</span><span>Education &amp; Publishing</span><span>Electronics</span><span>Fashion &amp; Apparel</span><span>Food &amp; Beverage</span><span>Health &amp; Beauty</span><span>Home &amp; Garden</span><span>Sports &amp; Outdoors</span><span>Toys &amp; Games</span></div></div>
+        <div class="row"><div class="name">Topic</div><div class="chips">
+          <span>APIs &amp; Integrations</span><span>Catalyst</span><span>Headless</span><span>International &amp; Multi-Store</span><span>Large Catalog Management</span><span class="removed">Migration Stories</span><span>Multi-Currency</span><span>Omnichannel Management</span><span>Payment Solutions</span><span>SEO</span><span>Site Optimization</span><span>Social Media Advertising</span></div></div>
+        <div class="row"><div class="name">Migration Story</div><div class="chips">
+          <span>Magento</span><span>Salesforce Commerce Cloud</span><span>Shopify</span><span>Volusion</span><span>WooCommerce</span><span>Yahoo Commerce</span><span class="renamed">Other (was "Other Stories")</span></div></div>
+      </div>
+
+      <h4>Feedonomics tab</h4>
+      <div class="ftab">
+        <div class="row"><div class="name">Solutions</div><div class="chips">
+          <span>Advertising</span><span>Data Enrichment</span><span>Ecommerce Platform Sync</span><span>Marketplaces</span><span>Onboarding</span><span>Order Orchestration</span></div></div>
+        <div class="row"><div class="name">Channels<small>Long list: scrolls inside its dropdown</small></div><div class="chips">
+          <span>Afterpay</span><span>Amazon</span><span>BigCommerce</span><span>Criteo</span><span>eBay</span><span>Facebook</span><span>Google Inventory</span><span>Google LIAs</span><span>Google Shopping</span><span>Klaviyo</span><span>Microsoft</span><span>Oracle</span><span>Pepperjam</span><span>Pinterest</span><span>Rakuten</span><span>Snapchat</span><span>Target Plus</span><span>TikTok</span><span>Walmart</span></div></div>
+        <div class="row"><div class="name">Industries</div><div class="chips">
+          <span>Automotive</span><span>Fashion, Apparel &amp; Accessories</span><span>Health &amp; Wellness</span><span>Home &amp; Garden</span><span>Media &amp; Entertainment</span><span>Retail &amp; Ecommerce</span><span>Sports &amp; Outdoor</span></div></div>
+        <div class="row"><div class="name">Topics</div><div class="chips">
+          <span class="removed">Advertising Optimization</span><span class="removed">Ecommerce Insights</span></div></div>
+      </div>
+
+      <h4>Agency tab</h4>
+      <div class="ftab"><div class="row"><div class="name">Filters</div><div><em>To be decided. Net new.</em></div></div></div>
+
+      <h3>How filters behave</h3>
+      <ul class="rules">
+        <li><strong>Dropdowns, not an open list.</strong> Filters sit in one row above the grid. A dropdown opens on hover or click on desktop, and on tap on mobile. When closed, it takes no space.</li>
+        <li><strong>Dependent filters.</strong> Each time someone selects an option, every other filter shows only the options that still have at least one matching story.</li>
+        <li>Options with zero live stories never appear.</li>
+        <li>An accurate result count, one "Reset filters" button, and an empty state that offers a reset.</li>
+        <li>The CMS controls which filters appear on which tab, so filters can be added or removed without a rebuild.</li>
+      </ul>
+      <div class="dep" aria-label="Dependent filter example">
+        <div class="box"><b>Visitor selects</b>Industry: <span class="on">Fashion &amp; Apparel</span></div>
+        <div class="arrow" aria-hidden="true">&#10142;</div>
+        <div class="box"><b>Topic now shows only</b><span class="on">Headless</span><br><span class="on">Multi-Currency</span><br><span class="off">Payment Solutions</span> (no Fashion story)</div>
+      </div>
+
+      <h3 id="hub-card">Story card</h3>
+      <div class="cardspec">
+        <div class="bigcard" aria-label="Card example">
+          <div class="img"></div>
+          <div class="in">
+            <div class="logo"></div>
+            <div class="bar w90"></div><div class="bar w75"></div><div class="bar w60" style="margin-bottom:12px"></div>
+            <div class="num">3X</div><div class="lab">online orders in year one</div>
+            <div class="tags"><span>Industry</span><span>Company type</span></div>
+          </div>
+        </div>
+        <ul class="rules" style="margin:0">
+          <li>Shows: hero image, logo, summary, Metric 1 (value and label), and two tags, Industry and Company type.</li>
+          <li>The whole card is clickable, not just a link inside it.</li>
+          <li>Character limits on the summary and metric label, set by design, so every card in a row is the same height.</li>
+          <li>The same card is reused on story pages in "Explore more stories."</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ STORY ============ -->
+    <section id="story" aria-labelledby="story-h">
+      <h2 id="story-h">2. Story page</h2>
+      <p class="lede">The upper third gives everything at a glance. The body is built for scanning, with chapter navigation. Sections below the story fill themselves in from live stories.</p>
+
+      <div class="annotated">
+        <div class="wf story" aria-label="Story page wireframe">
+          <div class="zone hl"><span class="mk">A</span>
+            <div class="crumb">Customer stories / Company</div>
+            <div class="logo"></div>
+            <div class="bar lg w90"></div><div class="bar lg w60"></div>
+            <div class="bar w90" style="margin-top:10px"></div><div class="bar w90"></div><div class="bar w60"></div>
+            <div class="metrics"><div><b></b><div class="bar w75"></div></div><div><b></b><div class="bar w60"></div></div><div><b></b><div class="bar w75"></div></div></div>
+            <div class="media"><span aria-hidden="true">&#9654;</span></div>
+          </div>
+          <div class="zone hl"><span class="mk">B</span>
+            <div class="banner"><div><b>Industry</b>Value</div><div><b>Region</b>Value</div><div><b>Company type</b>Value</div></div>
+          </div>
+          <div class="zone hl"><span class="mk">C</span>
+            <div class="hq"><div class="face"></div><div><div class="bar w90"></div><div class="bar w75"></div><div class="bar w30"></div></div></div>
+          </div>
+          <div class="zone hl"><span class="mk">D</span>
+            <div class="cols">
+              <div class="chap">
+                <div class="act">Chapter one</div><div>Chapter two</div><div>Chapter three</div><div>Chapter four</div>
+                <div class="cta">Next step<br><span>Button</span></div>
+              </div>
+              <div>
+                <div class="bar lg w60"></div><div class="bar w90"></div><div class="bar w90"></div><div class="bar w75"></div>
+                <div class="qc"><div class="bar w90"></div><div class="bar w45"></div></div>
+                <div class="bar lg w45"></div><div class="bar w90"></div><div class="bar w60"></div>
+                <div class="tsbox"><b>Tech stack box</b> (optional)</div>
+                <div class="bar w90"></div><div class="bar w75"></div>
+              </div>
+            </div>
+          </div>
+          <div class="zone hl"><span class="mk">E</span>
+            <div class="row3"><div class="card"><div class="img"></div><div class="in"><div class="bar w75"></div><div class="met"></div></div></div><div class="card"><div class="img"></div><div class="in"><div class="bar w60"></div><div class="met"></div></div></div><div class="card"><div class="img"></div><div class="in"><div class="bar w75"></div><div class="met"></div></div></div></div>
+          </div>
+          <div class="zone hl"><span class="mk">F</span>
+            <div class="wall"><div><b></b><i></i></div><div><b></b><i></i></div><div><b></b><i></i></div><div><b></b><i></i></div><div><b></b><i></i></div></div>
+          </div>
+          <div class="zone hl" style="margin-bottom:4px"><span class="mk">G</span>
+            <div class="aag"><b>At a glance</b><div class="bar w90"></div><div class="bar w90"></div><div class="bar w75"></div><div class="bar w90"></div></div>
+          </div>
+          <div class="foot" title="Site footer"></div>
+        </div>
+
+        <ol class="notes">
+          <li><span class="n">A</span><div><strong>Upper third: everything at a glance</strong><p>Breadcrumb, logo, title, one summary paragraph (who the customer is, the challenge, the solution and the result), three hero metrics, then the hero media slot. The metrics row must also work with two.</p></div></li>
+          <li><span class="n">B</span><div><strong>Key identifier banner</strong><p>Industry, Region, Company type.</p></div></li>
+          <li><span class="n">C</span><div><strong>Hero pull quote</strong><p>Quote with headshot, name and title. Works without a headshot, with no empty image space.</p></div></li>
+          <li><span class="n">D</span><div><strong>Story body, two columns</strong><p>Left: chapter navigation and the funnel CTA. Right: the story, with free-text headings, repeatable pull quotes and an optional tech stack box.</p></div></li>
+          <li><span class="n">E</span><div><strong>Explore more stories</strong><p>Fills itself in from live stories. Never hand-picked per page.</p></div></li>
+          <li><span class="n">F</span><div><strong>Logo and metric wall</strong><p>The same shared component as the hub.</p></div></li>
+          <li><span class="n">G</span><div><strong>At a glance</strong><p>Last section before the site footer. Written for search engines and AI tools, kept visually quiet for readers.</p></div></li>
+        </ol>
+      </div>
+
+      <h3 id="story-components">Components</h3>
+
+      <div class="duo">
+        <div class="panel">
+          <h4>Hero media slot</h4>
+          <p>One slot that takes an image or a video. A story can launch with a photo and upgrade to video later with no layout change.</p>
+          <p>Fixed aspect ratio. A video shows the hero image as its cover until played.</p>
+          <p>Video source can be YouTube, Vimeo or self-hosted.</p>
+        </div>
+        <div class="panel">
+          <h4>No fixed section labels</h4>
+          <p>The template has no hard-coded "Challenge," "Solution" or "Results" headings. Every heading is free text, written per story.</p>
+          <p>Challenge, solution and result are covered in the summary paragraph at the top.</p>
+        </div>
+      </div>
+
+      <h4 style="margin-top:28px">Chapter navigation</h4>
+      <ul class="rules">
+        <li>Built automatically from the story's section headings, so it works with any number of sections.</li>
+        <li>Clicking a chapter jumps to that section. The active chapter is highlighted while reading.</li>
+        <li>Stays visible while scrolling (recommended).</li>
+        <li>On mobile, collapses into a "Jump to section" menu at the top of the story.</li>
+      </ul>
+
+      <h4>Funnel CTA</h4>
+      <p>Sits under the chapter navigation. Each story is set in the CMS as top or bottom of funnel, and the button changes accordingly.</p>
+      <div class="duo">
+        <div class="ctademo">
+          <div class="t">Top of funnel story</div>
+          <p style="margin:6px 0 0;font-size:14px;color:var(--muted)">The visitor may not be ready to talk to sales. The button leads to a specific next asset chosen for that story.</p>
+          <span class="b tofu">Read the B2B buyer report</span>
+        </div>
+        <div class="ctademo">
+          <div class="t">Bottom of funnel story</div>
+          <p style="margin:6px 0 0;font-size:14px;color:var(--muted)">The visitor is evaluating. The button leads to the demo or contact sales page.</p>
+          <span class="b bofu">Talk to sales</span>
+        </div>
+      </div>
+
+      <div class="duo">
+        <div class="panel">
+          <h4>Pull quote component</h4>
+          <p>One quote design, used as many times as a story needs, from zero to several.</p>
+          <p>Attribution: name, title, company.</p>
+        </div>
+        <div class="panel">
+          <h4>Tech stack box</h4>
+          <p>Optional. Can be placed anywhere in the story body.</p>
+          <p>Contains the tech stack (each tool with an optional link), agency partner and previous platform.</p>
+        </div>
+      </div>
+
+      <h4 style="margin-top:28px">Explore more stories</h4>
+      <ul class="rules">
+        <li>Pulls only from stories that are live right now.</li>
+        <li>When a story is unpublished, it disappears from every page's related section automatically. No manual edits page by page.</li>
+        <li>Never shows the story being read.</li>
+        <li>Shows 6 to 9 cards, using the hub card. The matching rule is an open item.</li>
+      </ul>
+
+      <h4>At a glance</h4>
+      <ul class="rules">
+        <li>A boxed section headed "At a glance" with four labeled lines: Company, Markets, Platform, Results.</li>
+        <li>Each line is its own CMS text field, written per story.</li>
+        <li>Plain text that stays visible on the page. It can be small and quiet, but never hidden, collapsed by default or loaded later by script.</li>
+        <li>Backed by structured data (schema markup) with the same facts.</li>
+      </ul>
+      <div class="aagfull" aria-label="At a glance example">
+        <h4>At a glance</h4>
+        <dl>
+          <dt>Company</dt><dd>Acme Supply Co., Columbus, Ohio. Industrial parts sold to contractors and direct online.</dd>
+          <dt>Markets</dt><dd>US and Canada transacting online.</dd>
+          <dt>Platform</dt><dd>BigCommerce with B2B Edition. Payments on Stripe. Agency partner: Example Agency. Previous platform: Magento.</dd>
+          <dt>Results</dt><dd>Live in five months. Online orders tripled in year one. Quote requests now handled online instead of by email.</dd>
+        </dl>
+      </div>
+      <span class="example-tag">Example content for layout only. Not a real customer.</span>
+    </section>
+
+    <!-- ============ CMS ============ -->
+    <section id="cms" aria-labelledby="cms-h">
+      <h2 id="cms-h">3. CMS fields</h2>
+      <p class="lede">Every field one story needs, and where it shows up.</p>
+      <div class="tblwrap">
+      <table class="tbl">
+        <thead><tr><th>Field</th><th>Type</th><th>Where it shows</th><th>Required</th></tr></thead>
+        <tbody>
+          <tr class="group"><td colspan="4">Identity</td></tr>
+          <tr><td>Company name</td><td>Text</td><td>Card, story page</td><td><span class="req y">Yes</span></td></tr>
+          <tr><td>Slug</td><td>Text</td><td>Story URL</td><td><span class="req y">Yes</span></td></tr>
+          <tr><td>Logo</td><td>Image</td><td>Card, story page, logo wall</td><td><span class="req y">Yes</span></td></tr>
+          <tr><td>Tab</td><td>Select one: BigCommerce, Feedonomics, Agency</td><td>Which hub tab the story appears in</td><td><span class="req y">Yes</span></td></tr>
+
+          <tr class="group"><td colspan="4">Upper third</td></tr>
+          <tr><td>Title</td><td>Text</td><td>Story page</td><td><span class="req y">Yes</span></td></tr>
+          <tr><td>Summary</td><td>Text, character limit</td><td>Card, story page, meta description, social share preview</td><td><span class="req y">Yes</span></td></tr>
+          <tr><td>Metric 1, 2, 3</td><td>Value and label, each</td><td>Card shows Metric 1; story page shows all</td><td><span class="req y">Metric 1</span></td></tr>
+          <tr><td>Hero image</td><td>Image with alt text</td><td>Card, story page, video cover</td><td><span class="req y">Yes</span></td></tr>
+          <tr><td>Hero video</td><td>YouTube, Vimeo or self-hosted</td><td>Story page</td><td><span class="req n">No</span></td></tr>
+
+          <tr class="group"><td colspan="4">Banner and quote</td></tr>
+          <tr><td>Region</td><td>Select: AMER, EMEA, APAC</td><td>Banner</td><td><span class="req y">Yes</span></td></tr>
+          <tr><td>Company type</td><td>Select: Enterprise, Mid-Market, Small Business</td><td>Banner, card tag</td><td><span class="req y">Yes</span></td></tr>
+          <tr><td>Hero quote</td><td>Quote, name, title, headshot</td><td>Story page</td><td><span class="req y">Yes</span> <span class="req n">Headshot no</span></td></tr>
+
+          <tr class="group"><td colspan="4">Body</td></tr>
+          <tr><td>Story body</td><td>Rich text with free-text headings, pull quote component, tech stack box component</td><td>Story page, chapter navigation</td><td><span class="req y">Yes</span></td></tr>
+          <tr><td>Funnel stage</td><td>Select: Top, Bottom</td><td>Funnel CTA</td><td><span class="req y">Yes</span></td></tr>
+          <tr><td>Top of funnel asset</td><td>Button text and link</td><td>Funnel CTA</td><td><span class="req c">If Top</span></td></tr>
+
+          <tr class="group"><td colspan="4">Filters</td></tr>
+          <tr><td>BigCommerce Industry</td><td>Multi-select, BigCommerce list</td><td>BigCommerce filter, card tag, banner</td><td><span class="req c">If BigCommerce</span></td></tr>
+          <tr><td>Topic</td><td>Multi-select</td><td>BigCommerce filter</td><td><span class="req c">If BigCommerce</span></td></tr>
+          <tr><td>Migration Story</td><td>Select</td><td>BigCommerce filter</td><td><span class="req c">If BigCommerce</span></td></tr>
+          <tr><td>Feedonomics Industries</td><td>Multi-select, Feedonomics list</td><td>Feedonomics filter, card tag, banner</td><td><span class="req c">If Feedonomics</span></td></tr>
+          <tr><td>Solutions</td><td>Multi-select</td><td>Feedonomics filter</td><td><span class="req c">If Feedonomics</span></td></tr>
+          <tr><td>Channels</td><td>Multi-select</td><td>Feedonomics filter</td><td><span class="req c">If Feedonomics</span></td></tr>
+          <tr><td>Agency filters</td><td>To be decided</td><td>Agency filter</td><td><span class="req c">TBD</span></td></tr>
+
+          <tr class="group"><td colspan="4">At a glance</td></tr>
+          <tr><td>Company</td><td>Text</td><td>At a glance</td><td><span class="req y">Yes</span></td></tr>
+          <tr><td>Markets</td><td>Text</td><td>At a glance</td><td><span class="req y">Yes</span></td></tr>
+          <tr><td>Platform</td><td>Text</td><td>At a glance</td><td><span class="req y">Yes</span></td></tr>
+          <tr><td>Results</td><td>Text</td><td>At a glance</td><td><span class="req y">Yes</span></td></tr>
+
+          <tr class="group"><td colspan="4">Controls</td></tr>
+          <tr><td>Status</td><td>Select: Live, Unpublished</td><td>Everywhere (see global rule 1)</td><td><span class="req y">Yes</span></td></tr>
+          <tr><td>Publish date</td><td>Date, hidden</td><td>Sorting only. Never shown on the page or in structured data</td><td><span class="req y">Yes</span></td></tr>
+          <tr><td>Featured</td><td>Toggle, one per tab</td><td>Hub featured slot</td><td><span class="req n">No</span></td></tr>
+          <tr><td>Show on logo wall</td><td>Toggle</td><td>Logo and metric wall (uses Logo and Metric 1)</td><td><span class="req n">No</span></td></tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+
+    <!-- ============ RULES ============ -->
+    <section id="rules" aria-labelledby="rules-h">
+      <h2 id="rules-h">4. Global rules</h2>
+      <div class="rulegrid">
+        <div class="rule key"><h4>One switch controls visibility</h4><p>Setting a story to Unpublished removes it everywhere at once: hub grid, featured slot, Explore more stories, logo wall and sitemap.</p></div>
+        <div class="rule key"><h4>Nothing is hand-placed</h4><p>Related stories and the logo wall always build from live content. No page should ever need editing because another story changed.</p></div>
+        <div class="rule"><h4>Readable without scripts</h4><p>Cards and story text are in the page when it loads, so search engines and AI tools can read them.</p></div>
+        <div class="rule"><h4>Mobile first</h4><p>Filter dropdowns open on tap and the row scrolls sideways if needed. Chapter navigation becomes a jump menu.</p></div>
+        <div class="rule"><h4>Accessibility</h4><p>Tabs, filters and chapters work by keyboard. Alt text is required on every image field.</p></div>
+        <div class="rule"><h4>Analytics events</h4><p>Tab switch, filter used, card click, Show more, chapter click, CTA click (tracked separately for top and bottom of funnel).</p></div>
+        <div class="rule"><h4>Redirects</h4><p>Both current hubs, the regional versions (.co.uk, .com.au) and every existing story URL redirect one to one to the new URLs.</p></div>
+        <div class="rule"><h4>Undated by design</h4><p>The publish date only sorts the grid. It never appears to readers, so stories stay evergreen.</p></div>
+      </div>
+    </section>
+
+    <!-- ============ OPEN ============ -->
+    <section id="open" aria-labelledby="open-h">
+      <h2 id="open-h">5. Open items</h2>
+      <div class="open">
+        <div><b>Default tab</b><span>Which tab shows first when someone lands on domain.com/customers.</span></div>
+        <div><b>Agency tab filters</b><span>To be decided. Net new.</span></div>
+        <div><b>Demo destination</b><span>Web team to decide whether BigCommerce and Feedonomics share one demo page or keep separate ones. This sets the bottom of funnel CTA link.</span></div>
+        <div><b>Explore more matching</b><span>How related stories are chosen. Proposed: same tab first, then same industry.</span></div>
+        <div><b>Unpublished story URLs</b><span>Where an unpublished story's URL redirects. Confirm with SEO.</span></div>
+        <div><b>Out of scope</b><span>The store showcase page is not part of this spec.</span></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function(){
+  function dd(name, opts){
+    return '<div class="dd"><button type="button">'+name+'</button><div class="menu">' +
+      opts.map(function(o){return '<label><i></i>'+o+'</label>';}).join('') + '</div></div>';
+  }
+  var bars = {
+    bc: dd('Industry',['Automotive','B2B &amp; Industrial','Electronics','Fashion &amp; Apparel','+ 7 more']) +
+        dd('Topic',['Catalyst','Headless','Multi-Currency','SEO','+ 7 more']) +
+        dd('Migration Story',['Magento','Salesforce Commerce Cloud','Shopify','WooCommerce','+ 3 more']) +
+        '<span class="reset">Reset filters</span>',
+    fdx: dd('Solutions',['Advertising','Data Enrichment','Marketplaces','Order Orchestration','+ 2 more']) +
+         dd('Channels',['Amazon','eBay','Google Shopping','TikTok','+ 15 more']) +
+         dd('Industries',['Automotive','Health &amp; Wellness','Retail &amp; Ecommerce','+ 4 more']) +
+         '<span class="reset">Reset filters</span>',
+    ag: '<span class="tbd">Agency filters to be decided</span>'
+  };
+  var bar = document.getElementById('fbar');
+  var tabs = document.querySelectorAll('.tabs [role="tab"]');
+  function show(key){
+    bar.innerHTML = bars[key];
+    tabs.forEach(function(t){ t.setAttribute('aria-selected', t.dataset.tab === key ? 'true' : 'false'); t.tabIndex = t.dataset.tab === key ? 0 : -1; });
+  }
+  tabs.forEach(function(t, i){
+    t.addEventListener('click', function(){ show(t.dataset.tab); });
+    t.addEventListener('keydown', function(e){
+      if(e.key === 'ArrowRight' || e.key === 'ArrowLeft'){
+        var n = (i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length;
+        tabs[n].focus(); show(tabs[n].dataset.tab);
+      }
+    });
+  });
+  show('bc');
+})();
+</script>
+</body>
+</html>
